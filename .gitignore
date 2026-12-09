@@ -44,3 +44,17 @@ next-env.d.ts
 /.wrangler/
 # local tool config
 /.claude/
+
+# generated audio lessons
+research/**/audio/
+
+# downloaded source spreadsheets (see manifest.csv)
+research/**/data/raw/
+
+research/**/sources/raw/
+research/**/sources/text/
+
+research/**/contracts/out/
+research/**/contracts/cache/
+research/**/contracts/broadcast/
+__pycache__/

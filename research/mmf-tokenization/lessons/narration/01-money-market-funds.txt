@@ -1,0 +1,17 @@
+Lesson one. What is a money market fund?
+
+Start with a problem. You have some money that you do not need today, but you may need it soon. If you leave it in your wallet, it earns nothing, and inflation eats it. If you buy a long investment, you may not get it back quickly. A money market fund sits in the middle.
+
+A fund is a pool. Many people put money into one pot. A professional, called the fund manager, invests the whole pot on their behalf. A money market fund is a fund that only buys short term, relatively safe things. Typically these are government treasury bills, deposits placed with banks, and short term debt from strong companies, called commercial paper.
+
+When you put money in, you receive units. A unit is your slice of the pot. Suppose one unit costs one hundred naira, and you invest one hundred thousand naira. You receive one thousand units.
+
+The value of the whole pot, minus costs, divided by the number of units, is called the net asset value, or N A V. It is the fair price of one unit.
+
+The fund earns interest on what it holds. You receive that income in one of two ways. In the first way, the unit price rises slowly, and you keep the same number of units. In the second way, the unit price stays flat, for example at one naira, and your income is paid to you as extra units or as cash. Both can be worth exactly the same. They only look different.
+
+Here is an example. If a fund earns nineteen percent a year, then after one month your one hundred thousand naira is worth about one hundred and one thousand, four hundred and sixty naira. After twelve months it is worth one hundred and nineteen thousand naira, if the rate never changes. In real life the rate does change.
+
+Why do people use these funds? You can usually withdraw within a few days, the risk is lower than shares, and small savers get access to instruments that normally need large sums. In Nigeria, in October twenty twenty six, there were fifty money market funds holding about six point nine trillion naira, for roughly nine hundred and sixty thousand investors.
+
+Remember what it is not. It is not a bank deposit. The return is not guaranteed. The value can fall if the things it holds lose value, or if too many people withdraw at once. That last risk becomes very important when we put a fund on a blockchain.

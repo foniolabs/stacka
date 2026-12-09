@@ -1,0 +1,21 @@
+Lesson two. Returns, and what Y T D yield means.
+
+A yield is the income an investment pays, written as a percentage of what you put in. The important question is always: over what period?
+
+An annual yield is the rate for a full year. A monthly yield is the rate for one month. You cannot simply divide an annual rate by twelve if the income is reinvested, because each month you also earn on last month's income. That is compounding. Nineteen percent a year, compounded, is about one point four six percent a month, not one point five eight percent.
+
+Now Y T D. It stands for year to date. It means from the first of January up to a stated day. So a year to date figure on the thirty first of October covers ten months.
+
+Here is the trap. A Y T D yield can mean two different things.
+
+Meaning one: the actual gain you made from January to today. If that is nineteen percent after ten months, it is a very strong result.
+
+Meaning two: the pace of earnings so far, converted into a yearly rate. This is called an annualised yield. If the annualised yield is nineteen percent, then after ten months you have actually earned only about fifteen and a half percent.
+
+On the same five million naira, those two meanings differ by about one hundred and seventy thousand naira.
+
+In the Nigerian ranking we read, one fund showed eighteen point nine three percent year to date, and the article multiplied five million naira by that full figure. If that number had truly been earned in only ten months, it would equal about twenty three percent a year, which is well above treasury bills. So my judgement is that it is most likely an annual rate. But that is an inference. Before you invest, or before we publish, ask the fund manager: is this annualised, or the actual return since January, and is it after fees?
+
+One more idea: real yield. Inflation is the speed at which prices rise. If your fund pays nineteen percent, and prices rise by fifteen point six nine percent, your purchasing power grows by only about two point nine percent. The big number you see is mostly inflation compensation.
+
+So whenever you see a yield, ask four questions. Over what period? Annualised or actual? Before or after fees and tax? And how much is left after inflation?

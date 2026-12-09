@@ -1,0 +1,15 @@
+Lesson six. Market makers.
+
+A market maker is a firm that stands ready both to buy from you and to sell to you. It quotes two prices: a lower one at which it buys, the bid, and a higher one at which it sells, the ask. The gap is the spread, and it pays the market maker for taking risk.
+
+The risk is inventory. If everyone sells to the market maker, it ends up holding a large pile of tokens that may lose value or be hard to turn into cash. So when its pile grows, it lowers its prices to attract buyers and discourage sellers.
+
+For a fund token there is a natural anchor: the net asset value. If the token trades below it, someone can profit by buying cheaply and redeeming at full value. This is arbitrage, and it pulls the price back.
+
+Example. The fund unit is worth one hundred. The token trades at ninety nine point two. You buy it and redeem. The fee is zero point two, and you wait three days. Your borrowing costs more than the token earns while you wait, which costs about zero point zero five. Your profit is about zero point five five. People will keep doing this until the gap shrinks to roughly the cost of doing it.
+
+That gives a useful rule. The discount that can survive is about the fee, plus the cost of waiting, plus a payment for the risk that redemption fails. If redemption is instant and reliable, the discount stays tiny. If redemption is slow, queued, or blocked, the discount can grow large.
+
+In calm markets, a token of a money market fund should barely move, so spreads can be narrow. The real danger for the market maker is not daily price swings. It is being stuck when redemption is delayed.
+
+An honest gap: in all our searching, I found no solid record of how market makers behaved during a real redemption crisis in these products. That is a chance for our research. We can simulate it.

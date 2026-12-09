@@ -1,0 +1,11 @@
+Lesson eight. Rules, quantum computers, and open questions.
+
+In Nigeria, two regulators matter. The Securities and Exchange Commission, the S E C, covers securities, including funds. The Central Bank, the C B N, covers payments and stablecoins. A stablecoin is a digital token designed to hold a steady value, such as one naira or one dollar.
+
+The central bank issued rules in November twenty twenty six. Issuers of naira stablecoins need at least ten billion naira of capital, and issuers of foreign currency stablecoins need fifteen billion. The S E C has published draft rules. They are not yet law. In that draft, a platform that tokenizes real assets needs five hundred million naira of capital. Tokenizing money market instruments needs approval, every token needs a liquidity rating, and trading these tokens between investors needs authorisation. So we should not assume we can issue anything ourselves. Partnering with a licensed fund manager is one route to study.
+
+Now quantum computers. Today's blockchains prove who owns what using digital signatures. A powerful enough quantum computer could break the common ones. A fund record has to stay trustworthy for years. The United States standards body published new quantum resistant standards in twenty twenty four. Their signatures are much larger, so they cost more to use on a blockchain. The design lesson is crypto agility: build so that the signature method can be replaced without rebuilding everything. Protect the most powerful keys, the issuer's and the price publisher's, most strongly.
+
+Finally, what we do not know yet. Our fund data comes from press reports, not the S E C's own files. We have not read a fund's prospectus, so we do not know exactly how each one pays income. We need to confirm the treasury bill convention. Reports disagree on the current central bank policy rate. And we have no evidence on how market makers behave in a crisis.
+
+Good research begins by being precise about what you do not know. Your next step is to answer the questions after each lesson without looking. Then we start writing the first paper, on money market funds.

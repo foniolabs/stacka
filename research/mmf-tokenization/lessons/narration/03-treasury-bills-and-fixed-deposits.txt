@@ -1,0 +1,17 @@
+Lesson three. Treasury bills and fixed deposits.
+
+A treasury bill is a short loan to the government. In Nigeria they run for ninety one, one hundred and eighty two, or three hundred and sixty four days, and they are sold at auction.
+
+A bill pays no monthly interest. Instead you buy it below its face value, and receive the full face value at the end. The gap is your income.
+
+Nigerian auction results quote a stop rate. This is a discount rate: it is measured against the face value, not against the money you actually pay. That makes it look smaller than your real return.
+
+Example. The stop rate is fifteen point eight nine percent for three hundred and sixty four days. For a bill that repays one hundred thousand naira, you pay about eighty four thousand, one hundred and fifty four naira. You gain fifteen thousand, eight hundred and forty six naira. But that gain is on eighty four thousand, not on one hundred thousand. So your true yield is about eighteen point nine percent. I used the usual day count of three hundred and sixty five, and we still need to confirm it against an official auction sheet.
+
+The lesson: never compare a fund's yield with a bill's stop rate. Compare true yield with true yield.
+
+A fixed deposit is different. You lend money to a bank for a fixed period at an agreed rate. If you break it early, you usually lose some interest. Your risk is the bank. Data we found put the average three month deposit rate at about eleven percent in March twenty twenty six. One commercial blog claims some providers pay up to twenty seven percent, but that is weak evidence.
+
+Now put all three side by side. The money market fund is a pool, you can usually leave quickly, and it spreads your risk across many holdings. The treasury bill is a single government claim that you can hold to maturity or sell. The fixed deposit is a promise from one bank, locked for a term, and usually not transferable to someone else.
+
+That last point matters for tokenization. Something that cannot be transferred is hard to turn into a tradable token. That is one reason we chose to begin with money market funds.

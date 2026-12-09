@@ -1,0 +1,15 @@
+Lesson seven. Turning monthly returns into tokens.
+
+You asked how to tokenize the monthly returns. The key idea is that one investment can be split into pieces.
+
+Think of a unit as two bundles. Bundle one is your original money, returned at the end. Bundle two is the stream of monthly income along the way. We can give each its own token. The first is called the principal token. The second is called the yield token.
+
+To price them, we need one more idea: present value. Money later is worth less than money now, because money now can earn interest. So we shrink each future payment back to today.
+
+Example. One hundred naira pays one point five naira at the end of every month for a year, and then returns the one hundred. Suppose investors demand twenty percent a year. The first month's payment is worth about one point four eight today. The twelfth is worth only one point two five. All twelve together are worth about sixteen point three three. The one hundred returned after a year is worth about eighty three point three three. Add them, and the whole unit is worth about ninety nine point six six.
+
+So you could sell the monthly income to someone who wants cash flow, and keep the principal, or the opposite. Someone who buys the principal token at eighty three and receives one hundred has locked in a fixed return. Someone who buys the yield token wins if future rates turn out higher than the price assumed, and loses if they turn out lower.
+
+You can even make twelve separate tokens, one for each month.
+
+Two warnings. First, a money market fund's income is not fixed. It moves with interest rates, so the yield token carries real risk. Research on a large yield trading market shows that large surprises happen more often than a normal bell curve suggests. Second, the draft Nigerian securities rules restrict synthetic and derivative style products without approval. These split tokens may fall inside that. We need a lawyer's view before building them.

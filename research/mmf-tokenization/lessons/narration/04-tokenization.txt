@@ -1,0 +1,15 @@
+Lesson four. What tokenization actually is.
+
+A token is a digital record on a blockchain. When we tokenize a fund, a token stands for your claim on a fund unit. The blockchain records who holds the token.
+
+Notice what has not changed. The treasury bills and bank deposits inside the fund are still in the traditional financial system, held by a custodian. In most cases it is the fund share that goes on chain, not the assets underneath.
+
+A fund has five basic jobs: creating units, handling money coming in and going out, keeping the ownership record, settling transfers, and governance. Each job can be done on chain or off chain. A European Central Bank study found that about half of tokenized money market funds still treat a traditional register as the official legal record. A transfer agent keeps that register and the blockchain in agreement. So holding a token does not automatically make you the legal owner. The legal link between the token and the unit must be written down and enforceable.
+
+There is also identity. Most tokenized funds only let approved wallets hold the token. This is called allow listing. One technical standard for it is called E R C thirty six forty three. Before any transfer, the token checks that the receiver is verified. It also lets an authorised agent freeze tokens, or recover them if a holder loses a key.
+
+There are two main designs. In the first, the fund manager issues the tokens itself. BlackRock and Franklin Templeton have products of this kind. In the second, a wrapper holds other tokenized funds and issues its own token. Ondo Finance has done this.
+
+Why bother? The New York Federal Reserve describes three uses so far. First, holders can swap fund tokens for digital dollars instantly through special pools. Second, other products hold the tokens as reserves. Third, the tokens can be pledged as collateral for trades.
+
+So to tokenize a real fund, you need more than code. You need the legal rights, a trusted ownership record, a transfer agent, identity checks, custody of the assets and of the keys, a daily signed price, a way to get cash out, regulatory approval, and security audits. The code is the smallest part.

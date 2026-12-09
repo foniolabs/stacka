@@ -1,0 +1,11 @@
+id,local_file,url,bytes,sha256,retrieved
+S1,raw/stanbic_mmf_annual_report_2024.pdf,https://fmdqgroup.com/exchange/download/1278/corporate-disclosure/1085692/money-market-fund-annual-report-december-31-2024.pdf,1413003,5b3be88e9ff045ebd2f853162544111c32036822c18eeb15cfc52946376c5d9b,2026-12-06
+S2,raw/legacy_mmf_prospectus.pdf,https://doclib.ngxgroup.com/Listings-site/Offer%20Documents/Legacy%20Money%20Market%20Fund%20-%20Prospectus.pdf,1650243,74907aecbdcd0fd5f4671fe4c97bf8b05ac8f967598cd8fea4f42287b8263c00,2026-12-06
+S3,raw/norrenberger_mmf_prospectus.pdf,https://assetmanagement.norrenberger.com/wp-content/uploads/2025/07/NORRENBERGER-MONEY-MARKET-FUND-PROSPECTUS.pdf,2540775,f90b3d56200b22c64e7bc01877142ae843687bee3ba53c8817a1688e29a3a285,2026-12-06
+S4,raw/sec_cis_rules_2019.pdf,https://home.sec.gov.ng/documents/41/SEC-New-Rules-and-Ammendments-23-December-2019.pdf,1017156,5b67c509cd217054cd603f9eb5750080a9f8925a131bd9eded764c3729f023cc,2026-12-06
+S5,raw/coronation_mmf_faq.pdf,https://eu-assets.contentstack.com/v3/assets/bltacf39601912ccb86/blta48abc156a00276d/6915f1bdbc48dd33d8b0507a/Coronation_Money_Market_Fund_FAQs.pdf,499310,2ee563ee8b8921f104b34e15bb8ce9ae4fc14474a5912fa596ad7e23c9dd7132,2026-12-06
+S6,raw/web/kpmg.html,https://kpmg.com/ng/en/insights/2025/10/sec-market-to-market-reform.html,96590,83b0d46fd4f114a9db53975efd4932d7b63ab2bd4579e6b62d8c80bfcd086308,2026-12-06
+S7,raw/web/blueprint.html,https://blueprint.ng/sec-overhauls-fixed-income-fund-valuation/,247441,868ddf24bdc4bb554c1a948b2a3bad5e7060ae65c6ca2ad69b2c2f04331edbc5,2026-12-06
+S8,raw/web/whistler.html,https://thewhistler.ng/sec-orders-two-year-transition-to-market-based-bond-valuation,102193,d6a26d2da1d58214ba3b815930466818d2fa38bcec67807d07f7b5e47dd06dbb,2026-12-06
+S9,raw/sec_draft_digital_assets_2026.pdf,https://sec.gov.ng/documents/1503/Proposed_Rules_on_Digital_and_Virtual_Asset_Operations_Custody_and_Markets.pdf,897698,40f5ecb384596ea8b6f2a61c7788a2dbb48954a437e7bc833d1af4e375296aff,2026-12-07
+S10,raw/web/eip3643.md,https://raw.githubusercontent.com/ethereum/ERCs/master/ERCS/erc-3643.md,30319,f1b564f7fa0ab763bf0e386eeba2e44c31f84f51b5a9a87aaa7abfba91ddd999,2026-12-07

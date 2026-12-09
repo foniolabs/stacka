@@ -1,0 +1,15 @@
+Lesson five. Liquidity.
+
+Liquidity means how quickly you can turn something into spendable money, without losing value.
+
+A money market fund makes a quiet promise: you can leave soon. But some of what it holds takes time to turn into cash. This gap is called liquidity transformation, and it is the heart of the risk.
+
+A tokenized fund can have three layers of exit. Layer one: ask the fund to redeem your units. This is the real source of cash, but it may only be processed in business hours. Layer two: a pool, funded by the issuer or a partner, swaps your token for digital dollars instantly, as long as the pool has money. Layer three: you sell to another person in an open market, at whatever price they offer.
+
+To handle withdrawals, a fund keeps a buffer: cash or things that mature very soon. As an illustration only, if daily withdrawals typically vary by one and a half percent of the fund, a buffer of about three and a half percent covers ninety nine days out of one hundred. Real withdrawals are lumpier than that simple model, so we must stress test.
+
+Now the run. Imagine withdrawals exceed the buffer. The fund must sell assets quickly, at a discount. That loss lowers the value for those who stayed. Seeing the value fall, more people leave. In our simple model, if the extra panic multiplied by the selling loss is less than one, the stress calms down. If it is one or more, it spirals. That is a run.
+
+Researchers at the Federal Reserve give five warning signs. Liquidity transformation, which we just met. Threshold effects, meaning a line that triggers panic when crossed. Moneyness, meaning people treat the product like cash. Contagion, meaning trouble spreads to others. And reactive investors, who move fast and all together.
+
+Tokens trade at all hours and move in seconds, while the assets underneath settle slowly. So tokenization can make several of these stronger. Nigeria's funds are also moving to market based valuation, which will make price changes more visible. Our first paper must take this seriously.

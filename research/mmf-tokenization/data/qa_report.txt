@@ -1,0 +1,66 @@
+SEC Nigeria money market fund dataset: quality report
+Files parsed: 46 of 46
+Weeks: 2026-01-02 to 2026-11-13; duplicate dates: 0; irregular spacing: 2026-03-13->2026-03-18 (5d), 2026-03-18->2026-03-27 (9d)
+Filename date differs from sheet heading date in 0 file(s):
+
+[1] Sum of fund NAV against the SEC sub-total
+  weeks that reconcile: 46 of 46
+
+[2] Each file's previous-week NAV against the earlier file
+  compared 2109 fund-weeks; differ by more than 0.1%: 0
+
+[4b] One-week NAV spikes that reverse (possible reporting error; verify): 1
+  2026-07-10 AVA GAM Money Market Fund: 2.26bn -> 13.02bn -> 2.11bn
+
+[3] Distinct fund names after normalising case and punctuation: 51
+  names present in fewer than all weeks (check for renames, launches, closures):
+  Berkshire Money Market Fund: 2 weeks
+  Custodian Money Market Fund: 5 weeks
+  Samtl Money Market Fund: 10 weeks
+  Radix Money Market Fund: 18 weeks
+  Myrtle Mynest Money Market Fund: 33 weeks
+  Alpha10 Money Market Fund: 36 weeks
+  Apel Wealth Money Market Fund: 38 weeks
+  SCM Capital Money Market Fund: 40 weeks
+
+[4] Missing or implausible values
+  missing nav_ngn: 0
+  missing unitholders: 1
+  missing yield_wtd: 1
+  missing yield_ytd: 1
+  missing bid_price_ngn: 1
+  weekly yield outside 3% to 40%: 15
+    2026-01-02 Fundvine Money Market Fund: 0.02
+    2026-01-09 Fundvine Money Market Fund: 0.02
+    2026-01-09 GTI Money Market Fund: 0.0012
+    2026-01-16 Fundvine Money Market Fund: 0.02
+    2026-01-23 DLM Money Market Fund: 0.0161
+    2026-01-23 Fundvine Money Market Fund: 0.0
+    2026-01-23 RT BRISCOE SAVINGS & INVESTMENT FUND: 0.0086
+    2026-01-30 DLM Money Market Fund: 0.016
+    2026-01-30 RT Briscoe Savings & Investment Fund: 0.0086
+    2026-02-06 DLM Money Market Fund: 0.0162
+    2026-02-06 RT Briscoe Savings & Investment Fund: 0.0086
+    2026-08-28 PACAM Money Market Fund: -0.0004
+    2026-09-11 PACAM Money Market Fund: 0.0077
+    2026-09-18 PACAM Money Market Fund: 0.0
+    2026-09-25 PACAM Money Market Fund: -0.0002
+  NAV zero or negative: 0
+
+[5] Week-on-week NAV change per fund (2109 fund-weeks)
+  percentiles: p1=-10.22%  p5=-3.38%  p25=-0.08%  p50=+0.81%  p75=+2.68%  p95=+9.48%  p99=+25.66%
+  falls of 5% or more: 72 fund-weeks (3.4%); of these in funds above N10bn: 23
+  falls of 10% or more: 23 fund-weeks (1.1%); of these in funds above N10bn: 5
+  falls of 20% or more: 7 fund-weeks (0.3%); of these in funds above N10bn: 1
+  ten largest falls:
+    2026-07-17 AVA GAM Money Market Fund: -83.8% (from N13.02bn)
+    2026-04-10 GTI Money Market Fund: -43.6% (from N0.23bn)
+    2026-07-31 Myrtle Nest Money Market Fund: -31.6% (from N0.95bn)
+    2026-10-09 FSL Money Market Fund: -30.6% (from N7.78bn)
+    2026-11-06 Fundvine Money Market Fund: -29.2% (from N0.10bn)
+    2026-02-13 Parthian Money Market Fund: -25.3% (from N2.81bn)
+    2026-09-18 GTI Money Market Fund: -24.1% (from N0.23bn)
+    2026-03-06 AVA GAM Money Market Fund: -19.4% (from N2.22bn)
+    2026-05-22 Myrtle Nest Money Market Fund: -18.5% (from N0.56bn)
+    2026-04-10 Myrtle Mynest Money Market Fund: -18.3% (from N0.54bn)
+  whole sector: worst week -0.28% (2026-03-27), best week +2.37% (2026-04-02), falls in 1 of 45 weeks
