@@ -209,7 +209,7 @@ export const TOPICS: Topic[] = [
       },
       {
         heading: "Try it yourself",
-        body: "A public playground runs the same contracts on the Base Sepolia test network, with a shared clock you can move forward, so anyone can try the penalty, the pause, the shared market-maker cash and the redemption queue with pretend money.",
+        body: "A playground runs the same compiled contracts inside your browser, with no wallet or sign-up, and a clock you can move forward. You can act as a saver, the manager, the trustee or the market maker, and try the penalty, the pause, the shared market-maker cash and the redemption queue with pretend money. People with a crypto wallet can also use the same contracts on the Base Sepolia test network.",
       },
       {
         heading: "Code location",

@@ -109,3 +109,9 @@ Three holders (₦100,000, ₦200,000, ₦700,000) and a market maker with ₦60
 - **Pause.** One signature did not pause. Two did. A purchase while paused was refused, and the pause ended by itself.
 
 Note: the first public deployment (`TokenizedFund` at `0xa423…6DAb`) was made before the large-redemption fix described above. The playground contract includes the fix.
+
+
+### Playground without a wallet
+The default mode of `/playground` ("Try it now") runs the compiled `PlaygroundFund` bytecode on an in-memory EVM (`@ethereumjs/evm`) inside the visitor's browser: no wallet, no gas, no shared state. Visitors switch between three savers and the manager, trustee and market maker, and four guided stories set up each case. Moving time forward also runs the fund's daily routine (settle sell orders, pay due withdrawals, maker redeems). Numbers match the live-chain run above.
+
+After changing the contracts: `forge build` in `contracts/`, then `npm run sandbox:artifacts` at the repository root to refresh the bytecode used by the website.
