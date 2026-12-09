@@ -81,15 +81,15 @@ const TOOLS = [
 ];
 
 const NIGERIA = [
-  { title: "Regulators", body: "How monetary and securities rules shape what can be issued, held and offered." },
-  { title: "Traditional banks", body: "Incumbent banks as on- and off-ramps, custodians and settlement partners." },
-  { title: "Crypto-native banks", body: "How new institutions and dollar stablecoins already move value." },
+  { title: "Regulators", body: "How monetary and securities rules shape what can be issued, held and offered.", href: "/nigeria/regulators" },
+  { title: "Traditional banks", body: "Incumbent banks as on- and off-ramps, custodians and settlement partners.", href: "/nigeria/traditional-banks" },
+  { title: "Crypto-native banks", body: "How new institutions and dollar stablecoins already move value.", href: "/nigeria/crypto-native-banks" },
 ];
 
 const METHOD = [
-  { title: "Primary sources", body: "Filings, regulation and onchain data" },
-  { title: "Open models and code", body: "Methods published, code shared where we can" },
-  { title: "Disclosed interests", body: "No paid placements, ever" },
+  { title: "Primary sources", body: "Filings, regulation and onchain data", href: "/method/primary-sources" },
+  { title: "Open models and code", body: "Methods published, code shared where we can", href: "/method/open-models-and-code" },
+  { title: "Disclosed interests", body: "No paid placements, ever", href: "/method/disclosed-interests" },
 ];
 
 function Discover({ href, children = "Discover" }: { href: string; children?: React.ReactNode }) {
@@ -101,14 +101,14 @@ function Discover({ href, children = "Discover" }: { href: string; children?: Re
   );
 }
 
-function Trio({ items, linkHref }: { items: { title: string; body: string }[]; linkHref: string }) {
+function Trio({ items }: { items: { title: string; body: string; href: string }[] }) {
   return (
     <div className="mt-14 grid divide-y divide-[var(--r-line)] border-y border-[var(--r-line)] md:grid-cols-3 md:divide-x md:divide-y-0">
       {items.map((it) => (
         <div key={it.title} className="px-6 py-10 text-center">
           <h3 className="r-display text-2xl">{it.title}</h3>
           <p className="mx-auto mt-3 max-w-[16rem] text-[0.9375rem] leading-relaxed text-[var(--r-ink-3)]">{it.body}</p>
-          <Link href={linkHref} className="m-more mt-6">Read more <ArrowRight className="h-4 w-4" aria-hidden /></Link>
+          <Link href={it.href} className="m-more mt-6">Read more <ArrowRight className="h-4 w-4" aria-hidden /></Link>
         </div>
       ))}
     </div>
@@ -257,7 +257,7 @@ export default function Home() {
             <p className="mx-auto mt-5 max-w-xl text-[var(--r-ink-3)]">
               Tokenized assets matter in emerging markets only if regulators, banks and new institutions can work with them.
             </p>
-            <Trio items={NIGERIA} linkHref="/#agenda" />
+            <Trio items={NIGERIA} />
           </div>
         </section>
 
@@ -269,7 +269,7 @@ export default function Home() {
             <div id="agenda" className="mt-14 scroll-mt-24 text-left">
               <ReportViewer />
             </div>
-            <Trio items={METHOD} linkHref="/about" />
+            <Trio items={METHOD} />
           </div>
         </section>
 
