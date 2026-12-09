@@ -150,7 +150,7 @@ contract TokenizedFund {
     }
 
     // ---------------------------------------------------------------- time
-    function today() public view returns (uint256) {
+    function today() public view virtual returns (uint256) {
         return block.timestamp / 1 days;
     }
 
@@ -185,6 +185,10 @@ contract TokenizedFund {
     }
 
     function setRate(uint256 newRateWad) external onlyManager {
+        _setRate(newRateWad);
+    }
+
+    function _setRate(uint256 newRateWad) internal {
         require(newRateWad <= 0.6e18, "rate too high");
         _accrue();
         rateWad = newRateWad;
@@ -192,6 +196,10 @@ contract TokenizedFund {
 
     /// @notice The manager moves cash to investments, but must leave a liquid floor.
     function moveToInvestments(uint256 amount) external onlyManager {
+        _moveToInvestments(amount);
+    }
+
+    function _moveToInvestments(uint256 amount) internal {
         uint256 owedToHolders = totalSupply + pendingTotal;
         require(treasury >= amount + (LIQUID_FLOOR_WAD * owedToHolders) / WAD, "below liquid floor");
         treasury -= amount;
@@ -201,7 +209,11 @@ contract TokenizedFund {
 
     /// @notice Cash comes back from investments, with any income it earned.
     function returnFromInvestments(uint256 amount) external onlyManager {
-        require(cash.transferFrom(msg.sender, address(this), amount), "cash transfer failed");
+        _returnFromInvestments(msg.sender, amount);
+    }
+
+    function _returnFromInvestments(address from, uint256 amount) internal {
+        require(cash.transferFrom(from, address(this), amount), "cash transfer failed");
         treasury += amount;
         investedOut = amount > investedOut ? 0 : investedOut - amount;
     }
@@ -210,6 +222,7 @@ contract TokenizedFund {
     function subscribe(uint256 amount) external onlyVerified whenOpen {
         require(amount > 0, "zero amount");
         _accrue();
+        _finalise();
         require(cash.transferFrom(msg.sender, address(this), amount), "cash transfer failed");
         treasury += amount;
         _mint(msg.sender, amount);
@@ -220,6 +233,7 @@ contract TokenizedFund {
         require(verified[to], "receiver not verified");
         require(to != msg.sender, "same address");
         _accrue();
+        _finalise();
         _take(msg.sender, units);
         _mint(to, units);
         emit UnitsMoved(msg.sender, to, units);
@@ -303,11 +317,15 @@ contract TokenizedFund {
     /// are still paid, and waiting sell orders are cancelled.
     function signPause(string calldata reason, uint256 businessDays) external {
         require(msg.sender == manager || msg.sender == trustee, "not authorised");
+        _signPause(msg.sender, reason, businessDays);
+    }
+
+    function _signPause(address signer, string memory reason, uint256 businessDays) internal {
         require(bytes(reason).length > 0, "reason required");
         require(businessDays >= 1 && businessDays <= MAX_PAUSE_DAYS, "bad length");
         bytes32 h = keccak256(abi.encode(reason, businessDays));
-        pauseVote[msg.sender] = Vote(h, today());
-        emit PauseVoted(msg.sender, h);
+        pauseVote[signer] = Vote(h, today());
+        emit PauseVoted(signer, h);
         Vote memory a = pauseVote[manager];
         Vote memory b = pauseVote[trustee];
         if (a.hash == b.hash && a.hash != bytes32(0) && today() - a.day <= 1 && today() - b.day <= 1) {
@@ -336,7 +354,11 @@ contract TokenizedFund {
     // ---------------------------------------------------------------- safeguard 3: sell orders
     function fundMaker(uint256 amount) external {
         require(msg.sender == maker, "maker only");
-        require(cash.transferFrom(msg.sender, address(this), amount), "cash transfer failed");
+        _fundMaker(msg.sender, amount);
+    }
+
+    function _fundMaker(address from, uint256 amount) internal {
+        require(cash.transferFrom(from, address(this), amount), "cash transfer failed");
         makerCash += amount;
     }
 
@@ -349,6 +371,7 @@ contract TokenizedFund {
         require(units > 0, "zero amount");
         require(units <= balanceOf[msg.sender] - reserved[msg.sender], "not enough free units");
         _accrue();
+        _finalise();
         reserved[msg.sender] += units;
         id = orders.length;
         orders.push(Order(msg.sender, units, maxDiscount, queueRest, today(), 0, 0, 0, 0, 0));

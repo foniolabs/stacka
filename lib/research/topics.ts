@@ -201,11 +201,15 @@ export const TOPICS: Topic[] = [
       },
       {
         heading: "Test-network contracts",
-        body: "The same rules are written as Solidity contracts with 29 tests, run with Foundry. They use pretend naira with no value and are for a test network only. They are not audited and not for real money.",
+        body: "The same rules are written as Solidity contracts with 30 tests, run with Foundry, plus five cross-check tests that replay Python-model scenarios on the contract and compare the numbers. They use pretend naira with no value and are for a test network only. They are not audited and not for real money.",
       },
       {
         heading: "Design choices are marked",
         body: "Where a rule is our choice, not something a fund document says, the code is marked CHOICE. The market-maker price curve and the 10-business-day pause limit are examples.",
+      },
+      {
+        heading: "Try it yourself",
+        body: "A public playground runs the same contracts on the Base Sepolia test network, with a shared clock you can move forward, so anyone can try the penalty, the pause, the shared market-maker cash and the redemption queue with pretend money.",
       },
       {
         heading: "Code location",
@@ -213,14 +217,14 @@ export const TOPICS: Topic[] = [
       },
     ],
     notYetKnown: [
-      "The contracts are not yet cross-checked number for number against the Python model.",
-      "They are not deployed to a public test network.",
+      "The cross-check covers five scenarios, with differences from rounding of at most a fraction of a kobo. Penalty sharing, cash sources and weekend payment differ in design in ways those scenarios do not exercise; they are listed in the prototype README.",
+      "The contracts are unaudited.",
       "Real-world operation would need SEC authorisation and a licensed fund manager; the model is evidence, not a product.",
     ],
     sources: [
       { label: "Stacka repository on GitHub", url: "https://github.com/foniolabs/stacka" },
     ],
-    next: { label: "Follow progress", href: "/waitlist" },
+    next: { label: "Open the playground", href: "/playground" },
   },
   {
     group: "method",

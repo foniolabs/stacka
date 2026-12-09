@@ -400,6 +400,18 @@ contract TokenizedFundTest {
         require(d1 == fund.businessDaysAhead(10, day0 + 1), "ten business days");
     }
 
+    function test_a_later_subscription_cannot_change_yesterdays_large_test() public {
+        subscribe(ADA, 300);
+        subscribe(BOLA, 700);
+        uint256 day0 = fund.today();
+        vm.prank(ADA);
+        fund.requestRedemption(250 * N);        // exactly 25% of net assets: large
+        daysLater(1);
+        subscribe(CHIDI, 1_000_000);            // would hide it if the test ran late
+        (, , , uint256 due, ) = fund.queue(0);
+        require(due == fund.businessDaysAhead(10, day0), "must keep the long date");
+    }
+
     function test_short_fund_cash_is_shared_too() public {
         subscribe(ADA, 500_000);
         subscribe(BOLA, 500_000);

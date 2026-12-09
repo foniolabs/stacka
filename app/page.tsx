@@ -245,7 +245,7 @@ export default function Home() {
                 );
               })}
             </div>
-            <div className="mt-10 flex justify-center"><Discover href="/waitlist">Follow progress</Discover></div>
+            <div className="mt-10 flex flex-wrap justify-center gap-4"><Discover href="/playground">Try the playground</Discover><Discover href="/waitlist">Follow progress</Discover></div>
           </div>
         </section>
 

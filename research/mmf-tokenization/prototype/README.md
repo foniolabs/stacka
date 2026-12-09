@@ -47,7 +47,7 @@ Where the numbers come from, and which are our own choices, is marked in the cod
 
 - `src/TokenizedFund.sol` — the fund: verified holders only, no approve/transferFrom, income lots, penalty on every exit, two-party pause with expiry, daily pro-rata market-maker settlement, redemption queue with same-day-same-terms.
 - `src/TestNaira.sol` — pretend naira, anyone can mint, no value.
-- `test/TokenizedFund.t.sol` — 29 tests mirroring the Python ones. Run: `cd contracts; forge test`.
+- `test/TokenizedFund.t.sol` — 30 tests mirroring the Python ones, plus 5 cross-check tests (`Conformance.t.sol`) and 3 playground tests. Run: `cd contracts; forge test`.
 
 Not done yet: no deployment script or testnet deployment, no audit, identity check is a simple allow-list (not full ERC-3643), the fund's real investments are off-chain (the contract only holds cash it is given), maker funding and over-ordering are still open, tests use whole-naira amounts with a small rounding tolerance, and the contract is not yet cross-checked number-for-number against the Python model.
 
@@ -69,3 +69,43 @@ Pretend money only. Unaudited. Throwaway wallets; keys not stored in this reposi
 | Market maker | `0xc905c86121F41123581cA8165e335e3b37312a90` |
 
 Smoke test on-chain: verify a holder, subscribe 1,000 tNGN (1,000 units issued), one signature does not pause, manager plus trustee do, and a subscription while paused is refused. The pause was set for one business day, so the fund is paused until it ends by itself.
+
+
+## Cross-check: contract against Python model (9 December 2026)
+
+`crosscheck.py` runs five scenarios on the Python model and writes the expected numbers to `contracts/test/conformance.json`. `contracts/test/Conformance.t.sol` replays each scenario on the contract and compares. Run: `python crosscheck.py` then `cd contracts; forge test --match-contract Conformance -vv`.
+
+| Scenario | What is compared | Largest gap |
+|---|---|---|
+| S1 Seller keeps income | Ada's income at transfer and at day 90, Bola's income | ₦0.0000003 |
+| S2 Penalty on redemption | Income of Ada, Bola, Chidi after the penalty is shared | ₦0.00000004 |
+| S3 Maker cash shared | Units sold, units queued, price, cash paid, maker cash left | ₦0.00014 on units; price differs by 0.0000000033 |
+| S4 Large redemption day | Due dates of three requests | exactly equal |
+| S5 Fund short of cash | Cash before paying, amount each holder receives | ₦0.000000005 |
+
+The gaps are rounding: the Python model rounds down to ₦0.00000001 at each step and prices to 8 decimals, while the contract works to 18 decimals. Tolerances are written in the test (₦0.000001 for income and payments, ₦0.001 for market-maker sales, 1e-8 on price).
+
+Known differences that the five scenarios do not exercise:
+- **Penalty sharing.** The contract shares a penalty at once, by units held at that moment. The Python model keeps it in a pot and shares it by units held when income is paid. They agree when holders do not change in between.
+- **Where the fund's cash comes from.** The Python model adds income and maturing investments to cash by itself. The contract's cash only changes when the manager moves it.
+- **Weekends.** The Python model pays only on business days. The contract pays any day once a request is due; due dates are always business days.
+
+**What the cross-check found.** It led to one fix in the contract: the 25% large-redemption test could run after a later subscription had changed the fund's size. It now runs before any change to supply, with its own regression test.
+
+## Playground (Base Sepolia)
+
+`contracts/src/PlaygroundFund.sol` is the same fund with a shared test clock (anyone can move it forward 1 to 60 days), open verification, and open manager, trustee and market-maker actions, so anyone can try every case without waiting. The rules are inherited unchanged. The website page `/playground` calls it from a browser wallet.
+
+| Item | Address |
+|---|---|
+| PlaygroundFund | `0x7e8Df68C3CEe893e73327f15886D0433a265b2bB` |
+| TestNaira (playground) | `0x2CCC57D07AD445A1eaC22b4596FeCB5CCB6aA241` |
+
+### Live run of the timing rules (clock moved with the playground)
+Three holders (₦100,000, ₦200,000, ₦700,000) and a market maker with ₦60,000, run on the public chain:
+- **Penalty.** After 10 days Ada redeemed 20,000 units and kept ₦69.8630 (hand calculation ₦69.8630). Bola's income was ₦936.2594, equal to the hand calculation including his share of the penalty.
+- **Sharing.** At day 31 Ada ordered 80,000 and Bola 200,000. Both sold 21.63% at a 0.9333% discount, and the maker's cash was fully used. The rest went to the fund's queue.
+- **Short fund cash.** With the fund's cash cut to ₦150,000, Ada's older request was paid first. The two same-day requests were each paid 59.24% of what they asked.
+- **Pause.** One signature did not pause. Two did. A purchase while paused was refused, and the pause ended by itself.
+
+Note: the first public deployment (`TokenizedFund` at `0xa423…6DAb`) was made before the large-redemption fix described above. The playground contract includes the fix.
