@@ -1,6 +1,6 @@
 import { Engine, PEOPLE, PersonId, explainEvents, naira, toWad, waitDays } from "./engine";
 
-export type Step = { title: string; text: string; button: string; run: (e: Engine) => Promise<string[]> };
+export type Step = { by: PersonId | "time"; title: string; text: string; button: string; run: (e: Engine) => Promise<string[]> };
 export type Story = {
   id: string;
   title: string;
@@ -32,6 +32,7 @@ export const STORIES: Story[] = [
     },
     steps: [
       {
+        by: "time",
         title: "Wait 10 days",
         text: "The money earns about 17% a year, a little every day.",
         button: "Wait 10 days",
@@ -41,6 +42,7 @@ export const STORIES: Story[] = [
         },
       },
       {
+        by: "ada",
         title: "Ada withdraws ₦20,000",
         text: "She has held it for only 10 days, under the 30-day limit.",
         button: "Ada withdraws ₦20,000",
@@ -52,6 +54,7 @@ export const STORIES: Story[] = [
         },
       },
       {
+        by: "time",
         title: "Wait 30 more days",
         text: "Ada's remaining ₦80,000 has now been in the fund for 40 days.",
         button: "Wait 30 days",
@@ -61,6 +64,7 @@ export const STORIES: Story[] = [
         },
       },
       {
+        by: "ada",
         title: "Ada withdraws ₦20,000 again",
         text: "This time she has held it past 30 days.",
         button: "Ada withdraws ₦20,000",
@@ -92,18 +96,21 @@ export const STORIES: Story[] = [
     },
     steps: [
       {
+        by: "ada",
         title: "Ada puts in a sell order for ₦80,000",
         text: "Orders do not settle at once. They settle when the day ends.",
         button: "Ada sells ₦80,000",
         run: async (e) => say(e, await as(e, "ada", "placeSellOrder", [toWad(80_000), toWad(0.02), true])),
       },
       {
+        by: "bola",
         title: "Bola puts in a sell order for ₦200,000",
         text: "Together the orders are far more than the market maker can buy.",
         button: "Bola sells ₦200,000",
         run: async (e) => say(e, await as(e, "bola", "placeSellOrder", [toWad(200_000), toWad(0.02), true])),
       },
       {
+        by: "time",
         title: "The day ends",
         text: "The fund runs its daily routine and settles every order together.",
         button: "Wait 1 day",
@@ -114,6 +121,7 @@ export const STORIES: Story[] = [
         },
       },
       {
+        by: "time",
         title: "A week passes",
         text: "What the market maker could not buy went into the fund's normal withdrawal queue.",
         button: "Wait 1 week",
@@ -135,24 +143,28 @@ export const STORIES: Story[] = [
     },
     steps: [
       {
+        by: "manager",
         title: "The manager invests ₦850,000",
         text: "The fund must keep at least 10% of what it owes as cash. ₦150,000 is enough to be allowed.",
         button: "Invest ₦850,000",
         run: async (e) => say(e, await as(e, "manager", "playMoveToInvestments", [toWad(850_000)])).then((l) => (l.length ? l : ["₦850,000 moved into investments. ₦150,000 stays as cash."])),
       },
       {
+        by: "ada",
         title: "Ada asks to withdraw ₦400,000",
         text: "Payment is due in 5 working days, or 10 when a lot is requested in one day.",
         button: "Ada withdraws ₦400,000",
         run: async (e) => say(e, await as(e, "ada", "requestRedemption", [toWad(400_000)])),
       },
       {
+        by: "bola",
         title: "Bola asks to withdraw ₦400,000, the same day",
         text: "Together this is far more than the cash on hand.",
         button: "Bola withdraws ₦400,000",
         run: async (e) => say(e, await as(e, "bola", "requestRedemption", [toWad(400_000)])),
       },
       {
+        by: "time",
         title: "Three weeks pass",
         text: "The fund pays what it can on the due date.",
         button: "Wait 3 weeks",
@@ -177,6 +189,7 @@ export const STORIES: Story[] = [
     },
     steps: [
       {
+        by: "manager",
         title: "The manager signs a pause",
         text: "Reason: bank default under review. Length: 3 working days.",
         button: "Manager signs",
@@ -187,12 +200,14 @@ export const STORIES: Story[] = [
         },
       },
       {
+        by: "trustee",
         title: "The trustee signs the same pause",
         text: "Same reason, same length.",
         button: "Trustee signs",
         run: async (e) => say(e, await as(e, "trustee", "playSignPauseAsTrustee", ["Bank default under review", BigInt(3)])),
       },
       {
+        by: "ada",
         title: "Ada tries to save more",
         text: "While paused, saving, sending, selling and new withdrawals are all blocked.",
         button: "Ada saves ₦1,000",
@@ -202,6 +217,7 @@ export const STORIES: Story[] = [
         },
       },
       {
+        by: "time",
         title: "A week passes",
         text: "The pause ends by itself. Income kept building during it.",
         button: "Wait 1 week",

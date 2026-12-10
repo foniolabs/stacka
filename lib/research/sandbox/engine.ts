@@ -21,6 +21,8 @@ const FUND_ABI = [
   "function totalSupply() view returns (uint256)",
   "function treasury() view returns (uint256)",
   "function makerCash() view returns (uint256)",
+  "function investedOut() view returns (uint256)",
+  "function pauseVote(address) view returns (bytes32 hash, uint256 day)",
   "function pendingTotal() view returns (uint256)",
   "function balanceOf(address) view returns (uint256)",
   "function reserved(address) view returns (uint256)",
@@ -186,13 +188,34 @@ export class Engine {
     return (out.length === 1 ? out[0] : out) as T;
   }
 
+  /** Run something against the real contract, then put everything back as it was. */
+  async dryRun<T>(fn: () => Promise<T>): Promise<T> {
+    await this.evm.journal.checkpoint();
+    try {
+      return await fn();
+    } finally {
+      await this.evm.journal.revert();
+    }
+  }
+
+  /** Which of the two pause signatures are in and still valid. */
+  async signatures(): Promise<{ manager: boolean; trustee: boolean }> {
+    const today = await this.view<bigint>("today");
+    const signed = async (a: string) => {
+      const v = await this.view<Result>("pauseVote", [a]);
+      return BigInt(v.hash) !== ZERO && today - (v.day as bigint) <= BigInt(1);
+    };
+    return { manager: await signed(addr("a11ce01")), trustee: await signed(addr("a11ce02")) };
+  }
+
   fundAddress() { return this.fundAddr.toString(); }
 }
 
 // ---- reading the whole picture ------------------------------------------------------------
 export type Snapshot = {
   day: number; paused: boolean; pausedUntil: number; pauseReason: string;
-  supply: bigint; fundCash: bigint; makerCash: bigint; waiting: bigint; makerPrice: bigint;
+  supply: bigint; fundCash: bigint; makerCash: bigint; waiting: bigint; makerPrice: bigint; invested: bigint;
+  signed: { manager: boolean; trustee: boolean };
   people: Record<PersonId, { pocket: bigint; units: bigint; onOrder: bigint; income: bigint; waiting: bigint }>;
   queue: { holder: string; left: bigint; asked: number; due: number }[];
   orders: { id: number; seller: string; units: bigint; filled: bigint; queued: bigint; discount: bigint; status: number }[];
@@ -223,7 +246,9 @@ export async function snapshot(e: Engine): Promise<Snapshot> {
     const wait = queue.filter((q) => q.holder.toLowerCase() === a.toLowerCase()).reduce((s, q) => s + q.left, BigInt(0));
     people[id] = { pocket, units, onOrder, income, waiting: wait };
   }
-  return { day: Number(day), paused, pausedUntil: Number(pausedUntil), pauseReason, supply, fundCash, makerCash, waiting, makerPrice, people, queue, orders };
+  const invested = await e.view<bigint>("investedOut");
+  const signed = await e.signatures();
+  return { invested, signed, day: Number(day), paused, pausedUntil: Number(pausedUntil), pauseReason, supply, fundCash, makerCash, waiting, makerPrice, people, queue, orders };
 }
 
 // ---- the daily routine: what a real fund runs by itself every day -------------------------
