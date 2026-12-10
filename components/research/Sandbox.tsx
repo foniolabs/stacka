@@ -7,12 +7,15 @@ import { Engine, Event, PEOPLE, PersonId, SAVERS, Snapshot, dateOf, explainEvent
 import { STORIES, type Story } from "@/lib/research/sandbox/stories";
 import Board from "./game/Board";
 import Dock from "./game/Dock";
+import { GUIDE } from "./game/guide";
+import { Avatar } from "./game/people";
 
 type Entry = { id: number; ok: boolean; title: string; lines: string[] };
 type Flight = { id: number; from: { x: number; y: number }; to: { x: number; y: number }; label: string };
 type Mission = { story: Story; done: number };
 
 const BADGES = "stacka-missions";
+const SEEN = "stacka-guide";
 
 /** Money that left one place and arrived in another, worked out from the before and after pictures. */
 function movements(a: Snapshot, b: Snapshot): { from: string; to: string; amount: number }[] {
@@ -60,6 +63,24 @@ export default function Sandbox() {
   const [fatal, setFatal] = useState("");
   const [mission, setMission] = useState<Mission | null>(null);
   const [badges, setBadges] = useState<string[]>([]);
+  /** Which step of the first walk-through the player is on; null when it is not showing. */
+  const [coach, setCoach] = useState<number | null>(null);
+  const coachAt = useRef<number | null>(null);
+
+  const goCoach = useCallback((i: number | null) => {
+    coachAt.current = i;
+    setCoach(i);
+    const next = i === null ? undefined : GUIDE[i];
+    if (next && next.by !== "time") setWho(next.by);
+    if (i === null || i >= GUIDE.length) {
+      try { if (i !== null) localStorage.setItem(SEEN, "done"); } catch { /* private window */ }
+    }
+  }, []);
+
+  const skipCoach = () => {
+    try { localStorage.setItem(SEEN, "done"); } catch { /* private window */ }
+    goCoach(null);
+  };
 
   /** One thing at a time touches the contract. */
   const run = useCallback(<T,>(task: (e: Engine) => Promise<T>): Promise<T> => {
@@ -77,8 +98,9 @@ export default function Sandbox() {
   const fly = useCallback((before: Snapshot, after: Snapshot) => {
     const box = table.current;
     if (!box || reduce) return;
-    // coins are no use off screen: bring the table back first
-    if (box.getBoundingClientRect().top < 60) box.scrollIntoView({ behavior: "smooth", block: "start" });
+    // coins are no use off screen: bring the table back first (and up, during the walk-through)
+    const top = box.getBoundingClientRect().top;
+    if (top < 60 || (coachAt.current !== null && top > window.innerHeight * 0.45)) box.scrollIntoView({ behavior: "smooth", block: "start" });
     const origin = box.getBoundingClientRect();
     const at = (key: string) => {
       const el = box.querySelector(`[data-station="${key}"]`);
@@ -110,12 +132,20 @@ export default function Sandbox() {
       last.current = null;
       setFeed([]); setMission(null); setFlights([]); setWho("ada");
       await refresh(false);
+      let seen = false;
+      try { seen = localStorage.getItem(SEEN) === "done"; } catch { /* private window */ }
+      goCoach(seen ? null : 0);
     } catch (e) {
       setFatal(e instanceof Error ? e.message : "The sandbox could not start in this browser.");
     } finally {
       setBusy(false);
     }
-  }, [refresh]);
+  }, [refresh, goCoach]);
+
+  const replayCoach = () => {
+    try { localStorage.removeItem(SEEN); } catch { /* private window */ }
+    fresh();
+  };
 
   useEffect(() => {
     fresh();
@@ -131,10 +161,13 @@ export default function Sandbox() {
         log(true, title, lines);
       } else log(false, `${title}: not allowed`, [r.plain]);
       await refresh();
+      const i = coachAt.current;
+      const want = i === null ? undefined : GUIDE[i];
+      if (r.ok && want && want.by === from && "fn" in want && want.fn === fn) goCoach(i! + 1);
     } finally {
       setBusy(false);
     }
-  }, [run, log, refresh]);
+  }, [run, log, refresh, goCoach]);
 
   const pass = useCallback(async (days: number, label: string) => {
     setBusy(true);
@@ -143,13 +176,17 @@ export default function Sandbox() {
       const lines = await run((e) => explainEvents(e, events));
       log(true, label, lines.length ? lines : ["Income built up. Nothing else was due."]);
       await refresh();
+      const i = coachAt.current;
+      const want = i === null ? undefined : GUIDE[i];
+      if (want && want.by === "time" && days >= want.days) goCoach(i! + 1);
     } finally {
       setBusy(false);
     }
-  }, [run, log, refresh]);
+  }, [run, log, refresh, goCoach]);
 
   const startMission = async (story: Story) => {
     setBusy(true);
+    goCoach(null);
     try {
       eng.current = await Engine.create();
       last.current = null;
@@ -175,6 +212,9 @@ export default function Sandbox() {
       await refresh();
       const done = mission.done + 1;
       setMission({ ...mission, done });
+      // move on to whoever acts next, so the player does not have to find them
+      const after = mission.story.steps[done];
+      if (after && after.by !== "time") setWho(after.by);
       if (done === mission.story.steps.length && !badges.includes(mission.story.id)) {
         const next = [...badges, mission.story.id];
         setBadges(next);
@@ -195,16 +235,63 @@ export default function Sandbox() {
   };
 
   const step = mission?.story.steps[mission.done];
+  const guide = coach === null ? undefined : GUIDE[coach];
+  const guided = coach !== null;
   const latest = feed[0];
   const light = "inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full bg-[#ecebe6] px-5 font-medium text-[#111] hover:bg-white disabled:opacity-50";
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
-      {/* missions */}
-      <section aria-label="Missions">
+      {/* the first walk-through: says what to do next, one press at a time */}
+      {guided && (
+        <div className="sticky top-16 z-30 mb-4 rounded-2xl bg-[#151514] p-4 text-[#ecebe6] shadow-lg sm:p-5">
+          <div className="flex gap-1.5" role="img" aria-label={`${coach} of ${GUIDE.length} steps done`}>
+            {GUIDE.map((_, i) => <span key={i} className={`h-1.5 flex-1 rounded-full transition-colors ${i < coach ? "bg-[#6fd0a0]" : "bg-white/20"}`} />)}
+          </div>
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-4">
+            <div className="flex min-w-0 flex-1 basis-64 items-start gap-3" aria-live="polite">
+              {guide && guide.by !== "time" && <Avatar id={guide.by} />}
+              <div className="min-w-0">
+                {guide ? (
+                  <>
+                    <p className="text-sm text-[#b9b7b1]">How to play · step {coach + 1} of {GUIDE.length}</p>
+                    <p className="r-display mt-0.5 text-xl">{guide.say}</p>
+                    <p className="mt-1 text-sm text-[#b9b7b1]">{guide.why}</p>
+                    {coach > 0 && latest && <p className={`mt-1 text-sm ${latest.ok ? "text-[#6fd0a0]" : "text-[#ffb4a8]"}`}>Last move: {latest.lines.at(-1) ?? latest.title}</p>}
+                  </>
+                ) : (
+                  <>
+                    <p className="r-display flex items-center gap-2 text-xl"><Trophy size={20} aria-hidden="true" />You know how to play</p>
+                    <p className="mt-1 text-sm text-[#d8d6d0]">Tap anyone on the table to make your own moves, or try a mission.</p>
+                  </>
+                )}
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              {guide ? (
+                <>
+                  <button disabled={busy} className={`${light} ring-4 ring-[#ffd36b]`}
+                    onClick={() => guide.by === "time" ? pass(guide.days, guide.done) : perform(guide.done, guide.by, guide.fn, guide.args())}>
+                    {guide.button}<ChevronRight size={18} aria-hidden="true" />
+                  </button>
+                  <button onClick={skipCoach} className="min-h-11 cursor-pointer px-3 text-sm text-[#b9b7b1] underline hover:text-white">Skip</button>
+                </>
+              ) : (
+                <button onClick={() => goCoach(null)} className={light}>Play on my own</button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* missions: kept out of the way until the walk-through is over */}
+      <section aria-label="Missions" hidden={!!guide}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="r-display text-2xl">Pick a mission, or just play</h2>
-          <span className="inline-flex items-center gap-2 text-sm text-[var(--r-ink-3)]"><Trophy size={16} aria-hidden="true" />{badges.length} of {STORIES.length} complete</span>
+          <span className="flex items-center gap-4">
+            {!guided && <button disabled={busy} onClick={replayCoach} className="min-h-11 cursor-pointer text-sm underline">Show me how to play</button>}
+            <span className="inline-flex items-center gap-2 text-sm text-[var(--r-ink-3)]"><Trophy size={16} aria-hidden="true" />{badges.length} of {STORIES.length} complete</span>
+          </span>
         </div>
         <div className="mt-3 grid grid-cols-2 gap-2 lg:grid-cols-4">
           {STORIES.map((s, i) => {
@@ -254,7 +341,7 @@ export default function Sandbox() {
       )}
 
       {/* time */}
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--r-line)] bg-white px-4 py-3">
+      <div className={`mt-3 flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--r-line)] bg-white px-4 py-3 ${guide ? "hidden sm:flex" : "flex"}`}>
         <div>
           <p className="r-mono text-[var(--r-ink-3)]">Today</p>
           <motion.p key={snap.day} initial={reduce ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="r-display text-xl">{dateOf(snap.day)}</motion.p>
@@ -268,8 +355,8 @@ export default function Sandbox() {
       </div>
 
       {/* the table */}
-      <div ref={table} className={`relative mt-3 ${mission ? "scroll-mt-64" : "scroll-mt-24"}`}>
-        <Board snap={snap} who={who} spotlight={step?.by ?? null} pick={pick} />
+      <div ref={table} className={`relative mt-3 ${mission ? "scroll-mt-64" : guided ? "scroll-mt-80" : "scroll-mt-24"}`}>
+        <Board snap={snap} who={who} spotlight={guide?.by ?? step?.by ?? null} pick={pick} />
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-20">
           {flights.map((f) => (
             <motion.div key={f.id} className="absolute left-0 top-0" initial={{ x: f.from.x, y: f.from.y, opacity: 0, scale: 0.6 }}
@@ -295,7 +382,7 @@ export default function Sandbox() {
       </div>
 
       <div ref={moves} className={`mt-3 ${mission ? "scroll-mt-72" : "scroll-mt-20"}`}>
-        <Dock key={who} who={who} snap={snap} version={version} busy={busy} run={run} perform={perform} />
+        <Dock key={`${who}-${coach}`} want={guide && guide.by === who ? guide.action : undefined} who={who} snap={snap} version={version} busy={busy} run={run} perform={perform} />
       </div>
 
       {feed.length > 1 && (

@@ -121,13 +121,16 @@ async function foresee(e: Engine, action: ActionId, who: PersonId, c: Choice): P
   });
 }
 
-export default function Dock({ who, snap, version, busy, run, perform }: {
+export default function Dock({ who, want, snap, version, busy, run, perform }: {
+  /** The move the walk-through is asking for, selected from the start. */
+  want?: ActionId;
   who: PersonId; snap: Snapshot; version: number; busy: boolean;
   run: <T>(task: (e: Engine) => Promise<T>) => Promise<T>;
   perform: (title: string, from: PersonId, fn: string, args: unknown[]) => void;
 }) {
-  const [action, setAction] = useState<ActionId>(MENU[who][0]);
-  const [amount, setAmount] = useState(() => range(MENU[who][0], who, snap).start);
+  const first = want ?? MENU[who][0];
+  const [action, setAction] = useState<ActionId>(first);
+  const [amount, setAmount] = useState(() => range(first, who, snap).start);
   const [opts, setOpts] = useState({ to: SAVERS.find((s) => s !== who) as PersonId, limit: 2, rest: true, reason: REASONS[0], days: 3 });
   const [hint, setHint] = useState<{ key: string; action: ActionId; ok: boolean; lines: string[] } | null>(null);
 
