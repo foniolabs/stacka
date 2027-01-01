@@ -21,13 +21,13 @@ const save = (by: PersonId, name: string, say: string, why: string): GuideStep =
   args: () => [toWad(100_000)],
   say,
   why,
-  button: `Drop ₦100,000 for ${name}`,
+  button: `Save ₦100,000 for ${name}`,
   done: `${name} saved ₦100,000`,
 });
 
 export const GUIDE: GuideStep[] = [
-  save("ada", "Ada", "Start here: Ada saves ₦100,000", "Ada, Bola and Chidi are three savers. Press the button and watch the money move into the fund."),
-  save("bola", "Bola", "Good. Now it is Bola's turn", "Bola saves into the same fund as Ada."),
+  save("amina", "Amina", "Start here: Amina saves ₦100,000", "Amina, Bola and Chidi are three savers. Press the button, then look at the Change column."),
+  save("bola", "Bola", "Good. Now it is Bola's turn", "Bola saves into the same fund as Amina."),
   save("chidi", "Chidi", "Now Chidi", "One more saver, and the fund holds ₦300,000."),
   {
     by: "time",
@@ -38,14 +38,14 @@ export const GUIDE: GuideStep[] = [
     done: "A month passed",
   },
   {
-    by: "ada",
+    by: "amina",
     action: "collect",
     fn: "claimIncome",
     args: () => [],
-    say: "Back to Ada: collect what she earned",
+    say: "Back to Amina: collect what she earned",
     why: "Her income goes to her pocket. Her savings stay in the fund.",
-    button: "Collect Ada's income",
-    done: "Ada collected income",
+    button: "Collect Amina's income",
+    done: "Amina collected income",
   },
   {
     by: "bola",
@@ -53,7 +53,7 @@ export const GUIDE: GuideStep[] = [
     fn: "requestRedemption",
     args: () => [toWad(20_000)],
     say: "Bola wants ₦20,000 back",
-    why: "A withdrawal is not paid at once. Bola joins the withdrawal line.",
+    why: "A withdrawal is not paid at once. Bola joins the list of people waiting.",
     button: "Withdraw ₦20,000 for Bola",
     done: "Bola asked to withdraw ₦20,000",
   },
@@ -61,7 +61,7 @@ export const GUIDE: GuideStep[] = [
     by: "time",
     days: 7,
     say: "Wait a week for Bola to be paid",
-    why: "The fund pays the line on the due date.",
+    why: "The fund pays on the due date.",
     button: "Skip one week",
     done: "A week passed",
   },

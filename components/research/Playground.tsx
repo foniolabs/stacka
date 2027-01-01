@@ -111,11 +111,11 @@ export default function Playground() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
-      <div className="flex flex-wrap items-center gap-3 rounded-xl border border-[var(--r-line)] bg-white p-4">
+      <div className="flex flex-wrap items-center gap-3 rounded-xl border border-[var(--r-line)] bg-[#faf9f6] p-4">
         {account ? (
           <>
             <span className="r-mono">{short(account)}</span>
-            <span className={`m-label ${chainOk ? "" : "!border-red-300 !text-red-700"}`}>{chainOk ? CHAIN.name : "Wrong network"}</span>
+            <span className={`m-label ${chainOk ? "" : "!border-[var(--r-ink)] !text-[var(--r-ink)]"}`}>{chainOk ? CHAIN.name : "Wrong network"}</span>
             {!chainOk && <button className="r-btn r-btn-primary" onClick={ensureChain}>Switch to {CHAIN.name}</button>}
           </>
         ) : (
@@ -126,7 +126,7 @@ export default function Playground() {
           <a key={f.url} href={f.url} target="_blank" rel="noopener noreferrer" className="m-more text-sm">{f.label} <ArrowUpRight className="h-3.5 w-3.5" aria-hidden /></a>
         ))}
       </div>
-      {err && <p role="alert" className="mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{err}</p>}
+      {err && <p role="alert" className="mt-4 rounded-lg border border-[var(--r-ink)] px-4 py-3 text-sm">{err}</p>}
 
       <Dashboard st={st} loading={loading} reload={load} account={account} />
 
@@ -170,12 +170,12 @@ function Dashboard({ st, loading, reload, account }: { st: State | null; loading
       </div>
       <dl className="mt-3 grid gap-px overflow-hidden rounded-xl border border-[var(--r-line)] bg-[var(--r-line)] sm:grid-cols-2 lg:grid-cols-3">
         {st ? cells.map(([k, v, n]) => (
-          <div key={k} className="bg-white p-4">
+          <div key={k} className="bg-[#faf9f6] p-4">
             <dt className="r-mono text-[var(--r-ink-3)]">{k}</dt>
             <dd className="r-display mt-1 text-xl">{v}</dd>
             {n && <p className="mt-1 text-xs text-[var(--r-ink-3)]">{n}</p>}
           </div>
-        )) : <div className="bg-white p-4 text-sm text-[var(--r-ink-3)] sm:col-span-3">Reading the test network…</div>}
+        )) : <div className="bg-[#faf9f6] p-4 text-sm text-[var(--r-ink-3)] sm:col-span-3">Reading the test network…</div>}
       </dl>
       {account && st?.me && (
         <dl className="mt-3 grid gap-px overflow-hidden rounded-xl border border-[var(--r-ink)] bg-[var(--r-ink)] sm:grid-cols-2 lg:grid-cols-4">
@@ -185,7 +185,7 @@ function Dashboard({ st, loading, reload, account }: { st: State | null; loading
             ["Your income waiting", `₦${fmt(st.me.income, 4)}`],
             ["Verified holder", st.me.verified ? "Yes" : "No: do step 1"],
           ] as [string, string][]).map(([k, v]) => (
-            <div key={k} className="bg-white p-4">
+            <div key={k} className="bg-[#faf9f6] p-4">
               <dt className="r-mono text-[var(--r-ink-3)]">{k}</dt>
               <dd className="r-display mt-1 text-xl">{v}</dd>
             </div>
@@ -236,7 +236,7 @@ function ActionCard({ a, account, ensureChain, after }: { a: Action; account: st
   };
 
   return (
-    <article className="rounded-xl border border-[var(--r-line)] bg-white p-5">
+    <article className="rounded-xl border border-[var(--r-line)] bg-[#faf9f6] p-5">
       <h3 className="r-display text-lg">{a.title}</h3>
       <p className="mt-1 text-sm leading-relaxed text-[var(--r-ink-3)]">{a.blurb}</p>
       {a.inputs.length > 0 && (
@@ -245,7 +245,7 @@ function ActionCard({ a, account, ensureChain, after }: { a: Action; account: st
             <label key={inp.name} className={`block text-sm ${inp.kind === "text" || inp.kind === "address" ? "sm:col-span-2" : ""}`}>
               <span className="r-mono text-[var(--r-ink-3)]">{inp.label}</span>
               {inp.kind === "bool" ? (
-                <select value={meFilled[i]} onChange={(e) => setVals(vals.map((v, j) => (j === i ? e.target.value : v)))} className="mt-1 block w-full rounded-lg border border-[var(--r-line)] bg-white px-3 py-2">
+                <select value={meFilled[i]} onChange={(e) => setVals(vals.map((v, j) => (j === i ? e.target.value : v)))} className="mt-1 block w-full rounded-lg border border-[var(--r-line)] bg-[#faf9f6] px-3 py-2">
                   <option value="true">Yes</option>
                   <option value="false">No, keep it</option>
                 </select>
@@ -255,7 +255,7 @@ function ActionCard({ a, account, ensureChain, after }: { a: Action; account: st
                   onChange={(e) => setVals(vals.map((v, j) => (j === i ? e.target.value : v)))}
                   inputMode={inp.kind === "text" || inp.kind === "address" ? "text" : "decimal"}
                   placeholder={inp.kind === "address" ? "0x…" : ""}
-                  className="mt-1 block w-full rounded-lg border border-[var(--r-line)] bg-white px-3 py-2 font-[family-name:var(--font-mono-r)]"
+                  className="mt-1 block w-full rounded-lg border border-[var(--r-line)] bg-[#faf9f6] px-3 py-2 font-[family-name:var(--font-mono-r)]"
                 />
               )}
             </label>
@@ -265,7 +265,7 @@ function ActionCard({ a, account, ensureChain, after }: { a: Action; account: st
       <div className="mt-4 flex flex-wrap items-center gap-3">
         <button className="r-btn r-btn-primary" onClick={run} disabled={busy}>{busy ? "Working…" : "Run"}</button>
         {msg && (
-          <span role="status" className={`text-sm ${msg.ok ? "text-[var(--r-ink-2)]" : "text-red-700"}`}>
+          <span role="status" className={`text-sm ${msg.ok ? "text-[var(--r-ink-2)]" : "font-medium"}`}>
             {msg.text}{" "}
             {msg.hash && <a className="m-more" href={`${CHAIN.explorer}/tx/${msg.hash}`} target="_blank" rel="noopener noreferrer">View <ArrowUpRight className="h-3.5 w-3.5" aria-hidden /></a>}
           </span>
@@ -280,7 +280,7 @@ function Tables({ queue, orders, st }: { queue: Q[]; orders: O[]; st: State | nu
     <section>
       <h2 className="r-display text-2xl">What happened</h2>
       <h3 className="r-mono mt-5 text-[var(--r-ink-3)]">Sell orders, newest first</h3>
-      <div className="mt-2 overflow-x-auto rounded-xl border border-[var(--r-line)] bg-white">
+      <div className="mt-2 overflow-x-auto rounded-xl border border-[var(--r-line)] bg-[#faf9f6]">
         <table className="w-full text-left text-xs">
           <thead className="r-mono text-[var(--r-ink-3)]"><tr><th className="p-2">Seller</th><th className="p-2">Ordered</th><th className="p-2">Sold</th><th className="p-2">Fraction</th><th className="p-2">Discount</th><th className="p-2">Status</th></tr></thead>
           <tbody>
@@ -299,7 +299,7 @@ function Tables({ queue, orders, st }: { queue: Q[]; orders: O[]; st: State | nu
         </table>
       </div>
       <h3 className="r-mono mt-5 text-[var(--r-ink-3)]">Redemption queue, newest first</h3>
-      <div className="mt-2 overflow-x-auto rounded-xl border border-[var(--r-line)] bg-white">
+      <div className="mt-2 overflow-x-auto rounded-xl border border-[var(--r-line)] bg-[#faf9f6]">
         <table className="w-full text-left text-xs">
           <thead className="r-mono text-[var(--r-ink-3)]"><tr><th className="p-2">Holder</th><th className="p-2">Still owed</th><th className="p-2">Asked on day</th><th className="p-2">Due day</th><th className="p-2">Now</th></tr></thead>
           <tbody>
@@ -326,7 +326,7 @@ function Scenarios() {
       <h2 className="r-display text-2xl">Try these cases</h2>
       <div className="mt-4 space-y-3">
         {SCENARIOS.map((s) => (
-          <details key={s.title} className="rounded-xl border border-[var(--r-line)] bg-white p-4">
+          <details key={s.title} className="rounded-xl border border-[var(--r-line)] bg-[#faf9f6] p-4">
             <summary className="cursor-pointer font-medium">{s.title}</summary>
             <p className="mt-3 text-sm text-[var(--r-ink-3)]">{s.goal}</p>
             <ol className="mt-3 list-decimal space-y-1.5 pl-5 text-sm text-[var(--r-ink-2)]">

@@ -67,7 +67,7 @@ const coder = AbiCoder.defaultAbiCoder();
 
 const addr = (n: string) => getAddress("0x" + n.padStart(40, "0"));
 export const PEOPLE = {
-  ada: { name: "Ada", address: addr("b1"), kind: "saver" },
+  amina: { name: "Amina", address: addr("b1"), kind: "saver" },
   bola: { name: "Bola", address: addr("b2"), kind: "saver" },
   chidi: { name: "Chidi", address: addr("b3"), kind: "saver" },
   manager: { name: "Fund manager", address: addr("d1"), kind: "role" },
@@ -75,7 +75,7 @@ export const PEOPLE = {
   maker: { name: "Market maker", address: addr("d3"), kind: "role" },
 } as const;
 export type PersonId = keyof typeof PEOPLE;
-export const SAVERS: PersonId[] = ["ada", "bola", "chidi"];
+export const SAVERS: PersonId[] = ["amina", "bola", "chidi"];
 
 const NAMES: Record<string, string> = {};
 for (const [id, p] of Object.entries(PEOPLE)) NAMES[p.address.toLowerCase()] = p.name;

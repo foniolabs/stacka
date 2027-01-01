@@ -23,12 +23,12 @@ export const STORIES: Story[] = [
     id: "penalty",
     title: "Leaving early costs you",
     blurb: "See the early-exit penalty on a withdrawal, and watch it disappear after 30 days.",
-    setupText: "Ada saves ₦100,000 and Bola saves ₦900,000, both today.",
-    start: "ada",
+    setupText: "Amina saves ₦100,000 and Bola saves ₦900,000, both today.",
+    start: "amina",
     setup: async (e) => {
-      await saveFor(e, "ada", 100_000);
+      await saveFor(e, "amina", 100_000);
       await saveFor(e, "bola", 900_000);
-      return ["Ada saved ₦100,000 and Bola saved ₦900,000."];
+      return ["Amina saved ₦100,000 and Bola saved ₦900,000."];
     },
     steps: [
       {
@@ -38,41 +38,41 @@ export const STORIES: Story[] = [
         button: "Wait 10 days",
         run: async (e) => {
           await waitDays(e, 10);
-          return [`Ada's ₦100,000 has earned ${naira(await income(e, "ada"))} so far.`];
+          return [`Amina's ₦100,000 has earned ${naira(await income(e, "amina"))} so far.`];
         },
       },
       {
-        by: "ada",
-        title: "Ada withdraws ₦20,000",
+        by: "amina",
+        title: "Amina withdraws ₦20,000",
         text: "She has held it for only 10 days, under the 30-day limit.",
-        button: "Ada withdraws ₦20,000",
+        button: "Amina withdraws ₦20,000",
         run: async (e) => {
-          const r = await as(e, "ada", "requestRedemption", [toWad(20_000)]);
+          const r = await as(e, "amina", "requestRedemption", [toWad(20_000)]);
           const lines = await say(e, r);
-          lines.push(`Ada keeps ${naira(await unpaid(e, "ada"))} of the income her ₦20,000 earned (75%). The other 25% went to the savers who stayed.`);
+          lines.push(`Amina keeps ${naira(await unpaid(e, "amina"))} of the income her ₦20,000 earned (75%). The other 25% went to the savers who stayed.`);
           return lines;
         },
       },
       {
         by: "time",
         title: "Wait 30 more days",
-        text: "Ada's remaining ₦80,000 has now been in the fund for 40 days.",
+        text: "Amina's remaining ₦80,000 has now been in the fund for 40 days.",
         button: "Wait 30 days",
         run: async (e) => {
           await waitDays(e, 30);
-          return ["Forty days since Ada saved."];
+          return ["Forty days since Amina saved."];
         },
       },
       {
-        by: "ada",
-        title: "Ada withdraws ₦20,000 again",
+        by: "amina",
+        title: "Amina withdraws ₦20,000 again",
         text: "This time she has held it past 30 days.",
-        button: "Ada withdraws ₦20,000",
+        button: "Amina withdraws ₦20,000",
         run: async (e) => {
-          const before = await unpaid(e, "ada");
-          const r = await as(e, "ada", "requestRedemption", [toWad(20_000)]);
+          const before = await unpaid(e, "amina");
+          const r = await as(e, "amina", "requestRedemption", [toWad(20_000)]);
           const lines = await say(e, r);
-          const after = await unpaid(e, "ada");
+          const after = await unpaid(e, "amina");
           lines.push(`No penalty this time. She keeps everything her ₦20,000 earned: ${naira(after - before)}, which includes a small share of the earlier penalty.`);
           return lines;
         },
@@ -84,23 +84,23 @@ export const STORIES: Story[] = [
     id: "maker",
     title: "When the market maker runs low",
     blurb: "Two savers sell at once. See cash shared fairly instead of first come, first served.",
-    setupText: "Ada saved ₦100,000, Bola ₦200,000 and Chidi ₦700,000, and a month has passed. The market maker has only ₦60,000 to buy with.",
-    start: "ada",
+    setupText: "Amina saved ₦100,000, Bola ₦200,000 and Chidi ₦700,000, and a month has passed. The market maker has only ₦60,000 to buy with.",
+    start: "amina",
     setup: async (e) => {
-      await saveFor(e, "ada", 100_000);
+      await saveFor(e, "amina", 100_000);
       await saveFor(e, "bola", 200_000);
       await saveFor(e, "chidi", 700_000);
       await e.send(PEOPLE.maker.address, "fund", "playFundMaker", [toWad(60_000)]);
       await waitDays(e, 31);
-      return ["Ada, Bola and Chidi saved, the market maker added ₦60,000, and 31 days passed."];
+      return ["Amina, Bola and Chidi saved, the market maker added ₦60,000, and 31 days passed."];
     },
     steps: [
       {
-        by: "ada",
-        title: "Ada puts in a sell order for ₦80,000",
+        by: "amina",
+        title: "Amina puts in a sell order for ₦80,000",
         text: "Orders do not settle at once. They settle when the day ends.",
-        button: "Ada sells ₦80,000",
-        run: async (e) => say(e, await as(e, "ada", "placeSellOrder", [toWad(80_000), toWad(0.02), true])),
+        button: "Amina sells ₦80,000",
+        run: async (e) => say(e, await as(e, "amina", "placeSellOrder", [toWad(80_000), toWad(0.02), true])),
       },
       {
         by: "bola",
@@ -134,12 +134,12 @@ export const STORIES: Story[] = [
     id: "short",
     title: "The fund runs short of cash",
     blurb: "Most of the fund is invested, and two savers withdraw the same day.",
-    setupText: "Ada and Bola each saved ₦500,000. The fund will keep only ₦150,000 as ready cash.",
+    setupText: "Amina and Bola each saved ₦500,000. The fund will keep only ₦150,000 as ready cash.",
     start: "manager",
     setup: async (e) => {
-      await saveFor(e, "ada", 500_000);
+      await saveFor(e, "amina", 500_000);
       await saveFor(e, "bola", 500_000);
-      return ["Ada and Bola each saved ₦500,000."];
+      return ["Amina and Bola each saved ₦500,000."];
     },
     steps: [
       {
@@ -150,11 +150,11 @@ export const STORIES: Story[] = [
         run: async (e) => say(e, await as(e, "manager", "playMoveToInvestments", [toWad(850_000)])).then((l) => (l.length ? l : ["₦850,000 moved into investments. ₦150,000 stays as cash."])),
       },
       {
-        by: "ada",
-        title: "Ada asks to withdraw ₦400,000",
+        by: "amina",
+        title: "Amina asks to withdraw ₦400,000",
         text: "Payment is due in 5 working days, or 10 when a lot is requested in one day.",
-        button: "Ada withdraws ₦400,000",
-        run: async (e) => say(e, await as(e, "ada", "requestRedemption", [toWad(400_000)])),
+        button: "Amina withdraws ₦400,000",
+        run: async (e) => say(e, await as(e, "amina", "requestRedemption", [toWad(400_000)])),
       },
       {
         by: "bola",
@@ -181,11 +181,11 @@ export const STORIES: Story[] = [
     id: "pause",
     title: "Pausing the fund",
     blurb: "One signature is not enough. Two parties must agree, and the pause ends by itself.",
-    setupText: "Ada saved ₦100,000.",
+    setupText: "Amina saved ₦100,000.",
     start: "manager",
     setup: async (e) => {
-      await saveFor(e, "ada", 100_000);
-      return ["Ada saved ₦100,000."];
+      await saveFor(e, "amina", 100_000);
+      return ["Amina saved ₦100,000."];
     },
     steps: [
       {
@@ -207,12 +207,12 @@ export const STORIES: Story[] = [
         run: async (e) => say(e, await as(e, "trustee", "playSignPauseAsTrustee", ["Bank default under review", BigInt(3)])),
       },
       {
-        by: "ada",
-        title: "Ada tries to save more",
+        by: "amina",
+        title: "Amina tries to save more",
         text: "While paused, saving, sending, selling and new withdrawals are all blocked.",
-        button: "Ada saves ₦1,000",
+        button: "Amina saves ₦1,000",
         run: async (e) => {
-          const r = await saveFor(e, "ada", 1000);
+          const r = await saveFor(e, "amina", 1000);
           return r.ok ? ["That worked, which it should not have."] : [`Refused: ${r.plain}`];
         },
       },
@@ -223,8 +223,8 @@ export const STORIES: Story[] = [
         button: "Wait 1 week",
         run: async (e) => {
           await waitDays(e, 7);
-          const r = await saveFor(e, "ada", 1000);
-          return [r.ok ? "The fund is open again, and Ada can save." : `Still refused: ${r.plain}`, `Ada's savings earned ${naira(await income(e, "ada"))} in the meantime.`];
+          const r = await saveFor(e, "amina", 1000);
+          return [r.ok ? "The fund is open again, and Amina can save." : `Still refused: ${r.plain}`, `Amina's savings earned ${naira(await income(e, "amina"))} in the meantime.`];
         },
       },
     ],

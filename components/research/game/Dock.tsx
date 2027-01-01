@@ -1,9 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ArrowDownToLine, ArrowUpFromLine, Coins, Landmark, Lock, Minus, PiggyBank, Plus, Send, Zap } from "lucide-react";
 import { Engine, Event, PEOPLE, PersonId, SAVERS, Snapshot, dateOf, naira, toWad, waitDays } from "@/lib/research/sandbox/engine";
-import { Avatar } from "./people";
 
 const ZERO = BigInt(0);
 const n = (v: bigint) => Number(v) / 1e18;
@@ -12,21 +10,21 @@ const money = (v: number) => naira(v, Number.isInteger(v) ? 0 : 2);
 type ActionId = "save" | "withdraw" | "sell" | "send" | "collect" | "invest" | "back" | "pause" | "fundmaker";
 type Choice = { amount: number; to: PersonId; limit: number; rest: boolean; reason: string; days: number };
 
-const ACTIONS: Record<ActionId, { label: string; blurb: string; icon: typeof PiggyBank }> = {
-  save: { label: "Save", blurb: "Put money in the fund", icon: PiggyBank },
-  withdraw: { label: "Withdraw", blurb: "Join the line, paid in days", icon: ArrowDownToLine },
-  sell: { label: "Quick sell", blurb: "Sell to the market maker", icon: Zap },
-  send: { label: "Send", blurb: "Give units to a friend", icon: Send },
-  collect: { label: "Collect", blurb: "Take your income", icon: Coins },
-  invest: { label: "Invest cash", blurb: "Put the fund's cash to work", icon: Landmark },
-  back: { label: "Bring back", blurb: "Return cash to the fund", icon: ArrowUpFromLine },
-  pause: { label: "Turn pause key", blurb: "Takes two keys to pause", icon: Lock },
-  fundmaker: { label: "Add cash", blurb: "Give the maker buying power", icon: Plus },
+const ACTIONS: Record<ActionId, { label: string; blurb: string;  }> = {
+  save: { label: "Save", blurb: "Put money into the fund" },
+  withdraw: { label: "Withdraw", blurb: "Ask the fund for money back. Paid on a due date, in a few days" },
+  sell: { label: "Quick sell", blurb: "Sell to the market maker for cash tonight, at a small discount" },
+  send: { label: "Send", blurb: "Pass savings in the fund to another saver" },
+  collect: { label: "Collect", blurb: "Take out the income earned so far" },
+  invest: { label: "Invest cash", blurb: "Put the fund's cash to work" },
+  back: { label: "Bring back", blurb: "Return cash to the fund" },
+  pause: { label: "Turn pause key", blurb: "The fund pauses only when two keys are turned" },
+  fundmaker: { label: "Add cash", blurb: "Give the maker buying power" },
 };
 
 const SAVER_MOVES: ActionId[] = ["save", "withdraw", "sell", "send", "collect"];
 const MENU: Record<PersonId, ActionId[]> = {
-  ada: SAVER_MOVES,
+  amina: SAVER_MOVES,
   bola: SAVER_MOVES,
   chidi: SAVER_MOVES,
   manager: ["invest", "back", "pause"],
@@ -72,9 +70,9 @@ function sentence(action: ActionId, who: PersonId, c: Choice): { button: string;
   const me = PEOPLE[who].name;
   const a = money(c.amount);
   switch (action) {
-    case "save": return { button: `Drop ${a} into the fund`, done: `${me} saved ${a}` };
+    case "save": return { button: `Save ${a}`, done: `${me} saved ${a}` };
     case "withdraw": return { button: `Ask for ${a} back`, done: `${me} asked to withdraw ${a}` };
-    case "sell": return { button: `Put ${a} up for sale`, done: `${me} placed a sell order for ${a}` };
+    case "sell": return { button: `Offer ${a} for sale`, done: `${me} placed a sell order for ${a}` };
     case "send": return { button: `Send ${a} to ${PEOPLE[c.to].name}`, done: `${me} sent ${a} to ${PEOPLE[c.to].name}` };
     case "collect": return { button: "Collect my income", done: `${me} collected income` };
     case "invest": return { button: `Invest ${a}`, done: `The manager invested ${a}` };
@@ -121,9 +119,11 @@ async function foresee(e: Engine, action: ActionId, who: PersonId, c: Choice): P
   });
 }
 
-export default function Dock({ who, want, snap, version, busy, run, perform }: {
+export default function Dock({ who, want, quiet, snap, version, busy, run, perform }: {
   /** The move the walk-through is asking for, selected from the start. */
   want?: ActionId;
+  /** The walk-through has the main button, so this one steps back. */
+  quiet?: boolean;
   who: PersonId; snap: Snapshot; version: number; busy: boolean;
   run: <T>(task: (e: Engine) => Promise<T>) => Promise<T>;
   perform: (title: string, from: PersonId, fn: string, args: unknown[]) => void;
@@ -155,114 +155,114 @@ export default function Dock({ who, want, snap, version, busy, run, perform }: {
   }, [key]);
 
   const shown = empty
-    ? { ok: false, lines: [max <= 0 ? "There is nothing to use for this yet." : "Slide to choose an amount."] }
+    ? { ok: false, lines: [max <= 0 ? "There is nothing to use for this yet." : "Choose an amount."] }
     : hint?.action === action ? hint : null; // never show another move's answer
 
   const choose = (a: ActionId) => { if (a === action) return; setAction(a); setAmount(range(a, who, snap).start); };
   const step = max > 200_000 ? 10_000 : max > 20_000 ? 1_000 : max > 1_000 ? 100 : 1;
-  const pill = (on: boolean) => `min-h-11 cursor-pointer rounded-full border px-4 text-sm transition-colors ${on ? "border-[var(--r-ink)] bg-[var(--r-ink)] text-[var(--r-canvas)]" : "border-[var(--r-line)] bg-white hover:border-[var(--r-ink)]"}`;
-  const nudge = "grid h-11 w-11 shrink-0 cursor-pointer place-items-center rounded-full border border-[var(--r-line)] bg-white hover:border-[var(--r-ink)]";
+  const box = (on: boolean) => `min-h-11 cursor-pointer rounded-full border px-4 text-sm transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-50 ${on ? "border-[var(--r-ink)] bg-[var(--r-ink)] text-white" : "border-[var(--r-line)] hover:border-[var(--r-ink)]"}`;
   const words = sentence(action, who, choice);
   const ready = !busy && !empty && hint?.key === key && hint.ok;
 
   return (
-    <section aria-label={`${PEOPLE[who].name}'s moves`} className="rounded-2xl border-2 border-[var(--r-ink)] bg-white p-4 sm:p-5">
-      <div className="flex items-center gap-3">
-        <Avatar id={who} size="sm" />
-        <h3 className="r-display text-xl">{PEOPLE[who].name}: pick a move</h3>
-      </div>
+    <section aria-label={`Instructions for ${PEOPLE[who].name}`} className="px-4 py-5 sm:px-5">
+      <h3 className="r-display text-xl">{PEOPLE[who].name}: give an instruction</h3>
 
-      <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
-        {MENU[who].map((id) => {
-          const A = ACTIONS[id];
-          const on = action === id;
-          return (
-            <button key={id} aria-pressed={on} onClick={() => choose(id)}
-              className={`cursor-pointer rounded-xl border-2 px-3 py-2 text-left transition-colors ${on ? "border-[var(--r-ink)] bg-[var(--r-ink)] text-[var(--r-canvas)]" : "border-[var(--r-line)] bg-[var(--r-canvas)] hover:border-[var(--r-ink)]"}`}>
-              <span className="flex items-center gap-2 font-medium leading-tight"><A.icon size={18} aria-hidden="true" />{A.label}</span>
-              <span className={`mt-0.5 block text-xs ${on ? "opacity-80" : "text-[var(--r-ink-3)]"}`}>{A.blurb}</span>
-            </button>
-          );
-        })}
+      <div role="group" aria-label="Instruction" className="mt-2 flex flex-wrap gap-x-3.5 border-b sm:gap-x-5 border-[var(--r-line)]">
+        {MENU[who].map((id) => (
+          <button key={id} aria-pressed={action === id} onClick={() => choose(id)}
+            className={`-mb-px min-h-11 cursor-pointer border-b-2 text-sm transition-colors duration-200 sm:text-base ${action === id ? "border-[var(--r-ink)] font-medium" : "border-transparent text-[var(--r-ink-3)] hover:text-[var(--r-ink)]"}`}>
+            {ACTIONS[id].label}
+          </button>
+        ))}
       </div>
+      <p className="mt-3 text-sm text-[var(--r-ink-3)]">{ACTIONS[action].blurb}.</p>
 
-      <div className="mt-4 grid gap-4 md:grid-cols-[1.2fr_1fr]">
-        <div className="space-y-4">
-          {needs && (
-            <div>
-              <div className="flex items-center gap-3">
-                <button type="button" className={nudge} aria-label="Less" onClick={() => setAmount(Math.max(0, value - step))}><Minus size={18} /></button>
-                <output className="r-display min-w-0 flex-1 text-center text-3xl tabular-nums sm:text-4xl">{money(value)}</output>
-                <button type="button" className={nudge} aria-label="More" onClick={() => setAmount(Math.min(max, value + step))}><Plus size={18} /></button>
-              </div>
-              <input type="range" aria-label="Amount in naira" min={0} max={Math.max(max, 1)} step={1} value={value} disabled={max <= 0}
-                onChange={(e) => { const v = Number(e.target.value); setAmount(v >= max ? max : Math.round(v / step) * step); }}
-                className="mt-2 h-11 w-full cursor-pointer accent-[#111111]" />
-              <div className="flex flex-wrap justify-center gap-2">
-                {([["¼", 0.25], ["Half", 0.5], ["¾", 0.75], ["All", 1]] as const).map(([label, f]) => (
-                  <button type="button" key={label} className={pill(max > 0 && value === Math.floor(max * f))} onClick={() => setAmount(Math.floor(max * f))}>{label}</button>
-                ))}
-              </div>
+      <div className="mt-4 space-y-4">
+        {needs && (
+          <div>
+            <div className="flex items-baseline justify-between text-sm">
+              <label htmlFor="pg-amount" className="font-medium">Amount</label>
+              <span className="tabular-nums text-[var(--r-ink-3)]">Up to {money(max)}</span>
             </div>
-          )}
-
-          {action === "send" && (
-            <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Send to">
-              <span className="r-mono text-[var(--r-ink-3)]">To</span>
-              {SAVERS.filter((s) => s !== who).map((s) => (
-                <button key={s} aria-pressed={opts.to === s} className={`${pill(opts.to === s)} flex items-center gap-2 pl-2`} onClick={() => setOpts({ ...opts, to: s })}>
-                  <Avatar id={s} size="sm" />{PEOPLE[s].name}
-                </button>
+            <div className="mt-1 flex items-center rounded-xl border border-[var(--r-ink)] px-3 focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[var(--r-ink)]">
+              <span aria-hidden="true" className="text-2xl text-[var(--r-ink-3)]">₦</span>
+              <input id="pg-amount" inputMode="numeric" autoComplete="off" disabled={max <= 0} value={value.toLocaleString("en-NG")}
+                onChange={(e) => setAmount(Math.min(max, Number(e.target.value.replace(/\D/g, ""))))}
+                className="h-14 w-full min-w-0 bg-transparent pl-2 text-right text-2xl tabular-nums !outline-none" />
+            </div>
+            <input type="range" aria-label="Amount, by sliding" min={0} max={Math.max(max, 1)} step={1} value={value} disabled={max <= 0}
+              onChange={(e) => { const v = Number(e.target.value); setAmount(v >= max ? max : Math.round(v / step) * step); }}
+              className="pg-range mt-1 w-full" />
+            <div className="grid grid-cols-4 gap-2">
+              {([["¼", 0.25], ["Half", 0.5], ["¾", 0.75], ["All", 1]] as const).map(([label, f]) => (
+                <button type="button" key={label} disabled={max <= 0} className={box(max > 0 && value === Math.floor(max * f))} onClick={() => setAmount(Math.floor(max * f))}>{label}</button>
               ))}
             </div>
-          )}
-
-          {action === "sell" && (
-            <>
-              <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Worst discount you accept">
-                <span className="r-mono text-[var(--r-ink-3)]">Worst price I take</span>
-                {[0.5, 1, 2].map((l) => (
-                  <button key={l} aria-pressed={opts.limit === l} className={pill(opts.limit === l)} onClick={() => setOpts({ ...opts, limit: l })}>{l}% off</button>
-                ))}
-              </div>
-              <button type="button" role="switch" aria-checked={opts.rest} onClick={() => setOpts({ ...opts, rest: !opts.rest })} className="flex min-h-11 cursor-pointer items-center gap-3 text-left text-sm">
-                <span aria-hidden="true" className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${opts.rest ? "bg-[#1f6f4a]" : "bg-[#8d8b85]"}`}>
-                  <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white transition-[left] ${opts.rest ? "left-[22px]" : "left-0.5"}`} />
-                </span>
-                Whatever does not sell joins the withdrawal line
-              </button>
-            </>
-          )}
-
-          {action === "pause" && (
-            <>
-              <div className="flex flex-wrap gap-2" role="group" aria-label="Reason for the pause">
-                {REASONS.map((r) => (
-                  <button key={r} aria-pressed={opts.reason === r} className={pill(opts.reason === r)} onClick={() => setOpts({ ...opts, reason: r })}>{r}</button>
-                ))}
-              </div>
-              <div className="flex flex-wrap gap-2" role="group" aria-label="Length of the pause">
-                {[1, 3, 5, 10].map((d) => (
-                  <button key={d} aria-pressed={opts.days === d} className={pill(opts.days === d)} onClick={() => setOpts({ ...opts, days: d })}>{d} working day{d > 1 ? "s" : ""}</button>
-                ))}
-              </div>
-              <p className="text-sm text-[var(--r-ink-3)]">Both keys must carry the same reason and length, within a day of each other.</p>
-            </>
-          )}
-        </div>
-
-        <div className="flex flex-col justify-between gap-4 rounded-xl bg-[var(--r-canvas)] p-4">
-          <div aria-live="polite">
-            <p className="r-mono text-[var(--r-ink-3)]">{shown && !shown.ok ? "Not possible yet" : "If you do this"}</p>
-            {shown
-              ? shown.lines.map((l) => <p key={l} className={`mt-1 text-sm ${shown.ok ? "" : "text-red-800"}`}>{l}</p>)
-              : <p className="mt-1 text-sm text-[var(--r-ink-3)]">Working it out…</p>}
           </div>
-          <button type="button" className="r-btn r-btn-primary w-full justify-center disabled:cursor-not-allowed disabled:opacity-40" disabled={!ready}
-            onClick={() => { const [fn, args] = call(action, who, choice); perform(words.done, who, fn, args); }}>
-            {words.button}
-          </button>
+        )}
+
+        {action === "send" && (
+          <div role="group" aria-label="Send to">
+            <p className="text-sm font-medium">Send to</p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {SAVERS.filter((s) => s !== who).map((s) => (
+                <button key={s} aria-pressed={opts.to === s} className={box(opts.to === s)} onClick={() => setOpts({ ...opts, to: s })}>{PEOPLE[s].name}</button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {action === "sell" && (
+          <>
+            <div role="group" aria-label="Largest discount you accept">
+              <p className="text-sm font-medium">Largest discount you accept</p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {[0.5, 1, 2].map((l) => (
+                  <button key={l} aria-pressed={opts.limit === l} className={box(opts.limit === l)} onClick={() => setOpts({ ...opts, limit: l })}>{l}%</button>
+                ))}
+              </div>
+            </div>
+            <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm">
+              <input type="checkbox" checked={opts.rest} onChange={(e) => setOpts({ ...opts, rest: e.target.checked })} className="h-5 w-5 shrink-0 cursor-pointer accent-[#111111]" />
+              If some of it does not sell, withdraw that part from the fund
+            </label>
+          </>
+        )}
+
+        {action === "pause" && (
+          <>
+            <div role="group" aria-label="Reason for the pause">
+              <p className="text-sm font-medium">Reason</p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {REASONS.map((r) => (
+                  <button key={r} aria-pressed={opts.reason === r} className={box(opts.reason === r)} onClick={() => setOpts({ ...opts, reason: r })}>{r}</button>
+                ))}
+              </div>
+            </div>
+            <div role="group" aria-label="Length of the pause, in working days">
+              <p className="text-sm font-medium">Working days</p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {[1, 3, 5, 10].map((d) => (
+                  <button key={d} aria-pressed={opts.days === d} className={box(opts.days === d)} onClick={() => setOpts({ ...opts, days: d })}>{d}</button>
+                ))}
+              </div>
+            </div>
+            <p className="text-sm text-[var(--r-ink-3)]">The manager and the trustee must both turn a key, with the same reason and length, within a day of each other.</p>
+          </>
+        )}
+
+        <div aria-live="polite" className="min-h-16 border-t border-[var(--r-line)] pt-3 text-sm">
+          <p className="font-medium">{shown && !shown.ok ? "Not possible yet" : "What will happen"}</p>
+          {shown
+            ? shown.lines.map((l) => <p key={l} className="mt-1 text-[var(--r-ink-2)]">{l}</p>)
+            : <p className="mt-1 text-[var(--r-ink-3)]">Working it out…</p>}
         </div>
+        <button type="button" disabled={!ready}
+          className={`r-btn w-full justify-center disabled:cursor-not-allowed disabled:opacity-40 ${quiet ? "r-btn-ghost" : "r-btn-primary"}`}
+          onClick={() => { const [fn, args] = call(action, who, choice); perform(words.done, who, fn, args); }}>
+          {words.button}
+        </button>
       </div>
     </section>
   );

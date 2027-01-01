@@ -1,64 +1,35 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { motion, useReducedMotion } from "framer-motion";
-import { Check, ChevronRight, FastForward, Moon, RotateCcw, Trophy } from "lucide-react";
-import { Engine, Event, PEOPLE, PersonId, SAVERS, Snapshot, dateOf, explainEvents, naira, snapshot, waitDays } from "@/lib/research/sandbox/engine";
+import { Engine, Event, PEOPLE, PersonId, Snapshot, dateOf, explainEvents, snapshot, waitDays } from "@/lib/research/sandbox/engine";
 import { STORIES, type Story } from "@/lib/research/sandbox/stories";
-import Board from "./game/Board";
+import Accounts from "./game/Accounts";
 import Dock from "./game/Dock";
+import Statement from "./game/Statement";
 import { GUIDE } from "./game/guide";
-import { Avatar } from "./game/people";
 
-type Entry = { id: number; ok: boolean; title: string; lines: string[] };
-type Flight = { id: number; from: { x: number; y: number }; to: { x: number; y: number }; label: string };
+type Entry = { id: number; day: number; ok: boolean; title: string; lines: string[] };
 type Mission = { story: Story; done: number };
 
 const BADGES = "stacka-missions";
 const SEEN = "stacka-guide";
-
-/** Money that left one place and arrived in another, worked out from the before and after pictures. */
-function movements(a: Snapshot, b: Snapshot): { from: string; to: string; amount: number }[] {
-  const n = (v: bigint) => Number(v) / 1e18;
-  const match = (deltas: [string, number][]) => {
-    const out = deltas.filter(([, d]) => d < -0.5).map(([k, d]) => ({ k, left: -d }));
-    const flows: { from: string; to: string; amount: number }[] = [];
-    for (const [to, d] of deltas.filter(([, d]) => d > 0.5)) {
-      let need = d;
-      for (const s of out) {
-        const take = Math.min(need, s.left);
-        if (take > 0.5) { flows.push({ from: s.k, to, amount: take }); s.left -= take; need -= take; }
-      }
-      // cash the market maker adds comes from outside the table
-      if (need > 0.5 && to === "maker") flows.push({ from: "trustee", to, amount: need });
-    }
-    return flows;
-  };
-  const cash = match([
-    ...SAVERS.map((s): [string, number] => [`pocket:${s}`, n(b.people[s].pocket) - n(a.people[s].pocket)]),
-    ["fund", n(b.fundCash) - n(a.fundCash)],
-    ["invest", n(b.invested) - n(a.invested)],
-    ["maker", n(b.makerCash) - n(a.makerCash)],
-  ]);
-  if (cash.length) return cash;
-  // no cash moved: fund units sent from one saver to another
-  return match(SAVERS.map((s): [string, number] => [`units:${s}`, n(b.people[s].units) - n(a.people[s].units)]));
-}
+const still = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 export default function Sandbox() {
   const eng = useRef<Engine | null>(null);
   const line = useRef<Promise<unknown>>(Promise.resolve());
   const counter = useRef(0);
-  const table = useRef<HTMLDivElement>(null);
+  const desk = useRef<HTMLDivElement>(null);
   const moves = useRef<HTMLDivElement>(null);
+  const cases = useRef<HTMLElement>(null);
   const last = useRef<Snapshot | null>(null);
-  const reduce = useReducedMotion();
 
   const [snap, setSnap] = useState<Snapshot | null>(null);
+  /** The books before the last entry, for the Change column. */
+  const [prev, setPrev] = useState<Snapshot | null>(null);
   const [version, setVersion] = useState(0);
-  const [who, setWho] = useState<PersonId>("ada");
+  const [who, setWho] = useState<PersonId>("amina");
   const [feed, setFeed] = useState<Entry[]>([]);
-  const [flights, setFlights] = useState<Flight[]>([]);
   const [busy, setBusy] = useState(false);
   const [fatal, setFatal] = useState("");
   const [mission, setMission] = useState<Mission | null>(null);
@@ -89,49 +60,28 @@ export default function Sandbox() {
     return next;
   }, []);
 
-  const log = useCallback((ok: boolean, title: string, lines: string[] = []) => {
+  const log = useCallback((day: number, ok: boolean, title: string, lines: string[] = []) => {
     const id = ++counter.current;
-    setFeed((f) => [{ id, ok, title, lines }, ...f].slice(0, 40));
+    setFeed((f) => [{ id, day, ok, title, lines }, ...f].slice(0, 40));
   }, []);
 
-  /** Send coins across the table to show where the money went. */
-  const fly = useCallback((before: Snapshot, after: Snapshot) => {
-    const box = table.current;
-    if (!box || reduce) return;
-    // coins are no use off screen: bring the table back first (and up, during the walk-through)
-    const top = box.getBoundingClientRect().top;
-    if (top < 60 || (coachAt.current !== null && top > window.innerHeight * 0.45)) box.scrollIntoView({ behavior: "smooth", block: "start" });
-    const origin = box.getBoundingClientRect();
-    const at = (key: string) => {
-      const el = box.querySelector(`[data-station="${key}"]`);
-      if (!el) return null;
-      const r = el.getBoundingClientRect();
-      return { x: r.left - origin.left + r.width / 2, y: r.top - origin.top + r.height / 2 };
-    };
-    const next: Flight[] = [];
-    for (const m of movements(before, after)) {
-      const from = at(m.from);
-      const to = at(m.to);
-      if (from && to) next.push({ id: ++counter.current, from, to, label: naira(m.amount, 0).replace("₦", "") });
-    }
-    setFlights((f) => [...f, ...next]);
-  }, [reduce]);
-
-  const refresh = useCallback(async (animate = true) => {
+  const refresh = useCallback(async () => {
     const after = await run(snapshot);
-    if (animate && last.current) fly(last.current, after);
+    setPrev(last.current);
     last.current = after;
     setSnap(after);
     setVersion((v) => v + 1);
-  }, [run, fly]);
+    return after.day;
+  }, [run]);
 
   const fresh = useCallback(async () => {
     setBusy(true);
     try {
       eng.current = await Engine.create();
       last.current = null;
-      setFeed([]); setMission(null); setFlights([]); setWho("ada");
-      await refresh(false);
+      counter.current = 0;
+      setFeed([]); setMission(null); setWho("amina");
+      await refresh();
       let seen = false;
       try { seen = localStorage.getItem(SEEN) === "done"; } catch { /* private window */ }
       goCoach(seen ? null : 0);
@@ -158,9 +108,8 @@ export default function Sandbox() {
       const r = await run((e) => e.send(PEOPLE[from].address, "fund", fn, args));
       if (r.ok) {
         const lines = await run((e) => explainEvents(e, r.events));
-        log(true, title, lines);
-      } else log(false, `${title}: not allowed`, [r.plain]);
-      await refresh();
+        log(await refresh(), true, title, lines);
+      } else log(await refresh(), false, title, [r.plain]);
       const i = coachAt.current;
       const want = i === null ? undefined : GUIDE[i];
       if (r.ok && want && want.by === from && "fn" in want && want.fn === fn) goCoach(i! + 1);
@@ -174,8 +123,7 @@ export default function Sandbox() {
     try {
       const events: Event[] = await run((e) => waitDays(e, days));
       const lines = await run((e) => explainEvents(e, events));
-      log(true, label, lines.length ? lines : ["Income built up. Nothing else was due."]);
-      await refresh();
+      log(await refresh(), true, label, lines.length ? lines : ["Income built up. Nothing else was due."]);
       const i = coachAt.current;
       const want = i === null ? undefined : GUIDE[i];
       if (want && want.by === "time" && days >= want.days) goCoach(i! + 1);
@@ -190,12 +138,13 @@ export default function Sandbox() {
     try {
       eng.current = await Engine.create();
       last.current = null;
-      setFeed([]); setFlights([]);
+      setFeed([]);
       const setup = await run(story.setup);
       setMission({ story, done: 0 });
       setWho(story.start);
-      log(true, `Mission started: ${story.title}`, setup);
-      await refresh(false);
+      counter.current = 0;
+      log(await refresh(), true, `Scenario opened: ${story.title}`, setup);
+      desk.current?.scrollIntoView({ behavior: still() ? "auto" : "smooth", block: "start" });
     } finally {
       setBusy(false);
     }
@@ -208,8 +157,7 @@ export default function Sandbox() {
     try {
       if (step.by !== "time") setWho(step.by);
       const lines = await run(step.run);
-      log(true, step.title, lines);
-      await refresh();
+      log(await refresh(), true, step.title, lines);
       const done = mission.done + 1;
       setMission({ ...mission, done });
       // move on to whoever acts next, so the player does not have to find them
@@ -225,179 +173,131 @@ export default function Sandbox() {
     }
   };
 
-  if (fatal) return <p role="alert" className="mx-auto max-w-3xl px-4 py-16 text-red-800">{fatal} Try the real test network version instead.</p>;
-  if (!snap) return <p className="mx-auto max-w-3xl px-4 py-16 text-[var(--r-ink-3)]">Setting up the table…</p>;
+  if (fatal) return <p role="alert" className="mx-auto max-w-3xl px-4 py-16">{fatal} Try the real test network version instead.</p>;
+  if (!snap) return <p className="mx-auto min-h-[60vh] max-w-6xl px-4 py-16 text-[var(--r-ink-3)] sm:px-6 lg:px-8">Opening the books…</p>;
 
-  // on a narrow screen the moves sit below the table, so take the player to them
+  // on a narrow screen the instructions sit below the accounts, so take the reader to them
   const pick = (id: PersonId) => {
     setWho(id);
-    if (window.innerWidth < 1024) moves.current?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+    if (window.innerWidth < 1024) moves.current?.scrollIntoView({ behavior: still() ? "auto" : "smooth", block: "start" });
   };
+  const toScenarios = () => cases.current?.scrollIntoView({ behavior: still() ? "auto" : "smooth", block: "start" });
 
   const step = mission?.story.steps[mission.done];
   const guide = coach === null ? undefined : GUIDE[coach];
-  const guided = coach !== null;
   const latest = feed[0];
-  const light = "inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full bg-[#ecebe6] px-5 font-medium text-[#111] hover:bg-white disabled:opacity-50";
+  const plain = "min-h-11 cursor-pointer text-sm underline underline-offset-4 hover:no-underline disabled:opacity-50";
+
+  // one strip says what to do next, whether that is the walk-through, a scenario or nothing in particular
+  const strip: { small: string; title: string; text: string; last?: string; main?: [string, () => void]; side?: [string, () => void] } = guide
+    ? {
+        small: `Walk-through, step ${coach! + 1} of ${GUIDE.length}`, title: guide.say, text: guide.why, last: coach! > 0 ? latest?.lines.at(-1) : undefined,
+        main: [guide.button, () => guide.by === "time" ? pass(guide.days, guide.done) : perform(guide.done, guide.by, guide.fn, guide.args())],
+        side: ["Skip", skipCoach],
+      }
+    : coach !== null
+      ? { small: "Walk-through finished", title: "You have seen the basics", text: "Pick any account and give your own instructions, or open a scenario.", main: ["See the scenarios", () => { goCoach(null); toScenarios(); }], side: ["Close", () => goCoach(null)] }
+      : mission && step
+        ? { small: `${mission.story.title}, step ${mission.done + 1} of ${mission.story.steps.length}`, title: step.title, text: mission.done === 0 ? `${mission.story.setupText} ${step.text}` : step.text, last: mission.done > 0 ? latest?.lines.at(-1) : undefined, main: [step.button, playStep], side: ["Leave", () => setMission(null)] }
+        : mission
+          ? { small: `${mission.story.title}, finished`, title: "What this shows", text: mission.story.lesson, last: latest?.lines.at(-1), main: ["See the scenarios", () => { setMission(null); toScenarios(); }], side: ["Close", () => setMission(null)] }
+          : { small: "Open desk", title: "Pick an account and give an instruction", text: "Then end the day and see what changed.", side: ["Show me how", replayCoach] };
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
-      {/* the first walk-through: says what to do next, one press at a time */}
-      {guided && (
-        <div className="sticky top-16 z-30 mb-4 rounded-2xl bg-[#151514] p-4 text-[#ecebe6] shadow-lg sm:p-5">
-          <div className="flex gap-1.5" role="img" aria-label={`${coach} of ${GUIDE.length} steps done`}>
-            {GUIDE.map((_, i) => <span key={i} className={`h-1.5 flex-1 rounded-full transition-colors ${i < coach ? "bg-[#6fd0a0]" : "bg-white/20"}`} />)}
-          </div>
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-4">
-            <div className="flex min-w-0 flex-1 basis-64 items-start gap-3" aria-live="polite">
-              {guide && guide.by !== "time" && <Avatar id={guide.by} />}
-              <div className="min-w-0">
-                {guide ? (
-                  <>
-                    <p className="text-sm text-[#b9b7b1]">How to play · step {coach + 1} of {GUIDE.length}</p>
-                    <p className="r-display mt-0.5 text-xl">{guide.say}</p>
-                    <p className="mt-1 text-sm text-[#b9b7b1]">{guide.why}</p>
-                    {coach > 0 && latest && <p className={`mt-1 text-sm ${latest.ok ? "text-[#6fd0a0]" : "text-[#ffb4a8]"}`}>Last move: {latest.lines.at(-1) ?? latest.title}</p>}
-                  </>
-                ) : (
-                  <>
-                    <p className="r-display flex items-center gap-2 text-xl"><Trophy size={20} aria-hidden="true" />You know how to play</p>
-                    <p className="mt-1 text-sm text-[#d8d6d0]">Tap anyone on the table to make your own moves, or try a mission.</p>
-                  </>
-                )}
-              </div>
+      <div ref={desk} className="scroll-mt-20 rounded-2xl border border-[var(--r-ink)] bg-[#faf9f6]">
+        {/* the day */}
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-b border-[var(--r-line)] px-4 py-3 sm:px-5">
+          <p className="flex flex-wrap items-baseline gap-x-4">
+            <span className="r-display text-xl tabular-nums">{dateOf(snap.day)}</span>
+            <span role="status" className={`text-sm ${snap.paused ? "rounded-full bg-[var(--r-ink)] px-3 py-0.5 text-white" : "text-[var(--r-ink-3)]"}`}>
+              {snap.paused ? `Fund paused until ${dateOf(snap.pausedUntil)}. ${snap.pauseReason}` : "Fund open"}
+            </span>
+          </p>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2 sm:gap-x-5">
+            <div role="group" aria-label="Move time forward" className="flex overflow-hidden rounded-full border border-[var(--r-ink)] divide-x divide-[var(--r-ink)]">
+              {([["End the day", 1, "The day ended"], ["1 week", 7, "A week passed"], ["1 month", 30, "A month passed"]] as const).map(([label, days, done]) => (
+                <button key={days} disabled={busy} onClick={() => pass(days, done)} className="min-h-11 cursor-pointer px-2 text-sm first:pl-3.5 last:pr-3.5 -outline-offset-4 transition-colors duration-200 hover:bg-[var(--r-ink)] hover:text-white disabled:cursor-wait sm:px-4">{label}</button>
+              ))}
             </div>
-            <div className="flex flex-wrap items-center gap-2">
-              {guide ? (
-                <>
-                  <button disabled={busy} className={`${light} ring-4 ring-[#ffd36b]`}
-                    onClick={() => guide.by === "time" ? pass(guide.days, guide.done) : perform(guide.done, guide.by, guide.fn, guide.args())}>
-                    {guide.button}<ChevronRight size={18} aria-hidden="true" />
-                  </button>
-                  <button onClick={skipCoach} className="min-h-11 cursor-pointer px-3 text-sm text-[#b9b7b1] underline hover:text-white">Skip</button>
-                </>
-              ) : (
-                <button onClick={() => goCoach(null)} className={light}>Play on my own</button>
+            <button disabled={busy} className={plain} onClick={fresh}>Start over</button>
+          </div>
+        </div>
+
+        {/* what to do next */}
+        <div className={`${strip.main ? "sticky top-16 z-30" : ""} flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b border-[var(--r-ink)] bg-[var(--r-canvas)] px-4 py-4 sm:px-5`}>
+          <div className="min-w-0 flex-1 basis-72" aria-live="polite">
+            <p className="text-xs text-[var(--r-ink-3)]">{strip.small}</p>
+            <p className="r-display mt-1 text-xl">{strip.title}</p>
+            <p className="mt-1 text-sm text-[var(--r-ink-2)]">{strip.text}</p>
+            {strip.last && <p className="mt-1 text-sm text-[var(--r-ink-3)]">Last entry: {strip.last}</p>}
+          </div>
+          <div className="flex items-center gap-5">
+            {strip.main && <button disabled={busy} onClick={strip.main[1]} className="r-btn r-btn-primary disabled:cursor-wait">{strip.main[0]}</button>}
+            {strip.side && <button disabled={busy} onClick={strip.side[1]} className={plain}>{strip.side[0]}</button>}
+          </div>
+        </div>
+
+        {/* who acts on the left, the fund's books on the right */}
+        <div className="grid lg:grid-cols-[1.1fr_1fr]">
+          <div className="min-w-0 border-[var(--r-line)] lg:border-r">
+            <Accounts snap={snap} prev={prev} who={who} pick={pick} />
+            <div ref={moves} className={`${strip.main ? "scroll-mt-64" : "scroll-mt-16"} border-t border-[var(--r-ink)]`}>
+              <Dock key={`${who}-${coach}`} want={guide && guide.by === who ? guide.action : undefined} quiet={!!guide || !!step} who={who} snap={snap} version={version} busy={busy} run={run} perform={perform} />
+              {latest && !strip.main && (
+                <p className="px-4 pb-5 text-sm text-[var(--r-ink-2)] sm:px-5">
+                  <span className="font-medium">{latest.ok ? "Entered" : "Refused"}: {latest.title}.</span> {latest.lines.at(-1)}
+                </p>
               )}
             </div>
           </div>
+          <div className="min-w-0 border-t border-[var(--r-ink)] px-4 py-5 sm:px-5 lg:border-t-0">
+            <Statement snap={snap} prev={prev} />
+            <section aria-label="Record" className="mt-6">
+              <h3 className="text-sm font-medium">Record</h3>
+              {feed.length === 0 ? (
+                <p className="mt-2 border-t border-[var(--r-line)] pt-2 text-sm text-[var(--r-ink-3)]">No entries yet.</p>
+              ) : (
+                <ol aria-live="polite" tabIndex={0} aria-label="Entries, newest first" className="mt-2 max-h-80 overflow-y-auto text-sm">
+                  {feed.map((f) => (
+                    <li key={f.id} className="grid grid-cols-[1.75rem_1fr] border-t border-[var(--r-line)] py-2">
+                      <span className="tabular-nums text-[var(--r-ink-3)]">{f.id}</span>
+                      <div>
+                        <p className="font-medium">{!f.ok && <span className="mr-2 rounded-full border border-[var(--r-ink)] px-2 text-xs">Refused</span>}{f.title}</p>
+                        <p className="text-xs text-[var(--r-ink-3)]">{dateOf(f.day)}</p>
+                        {f.lines.map((l, i) => <p key={i} className="mt-1 text-[var(--r-ink-2)]">{l}</p>)}
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              )}
+            </section>
+          </div>
         </div>
-      )}
+      </div>
 
-      {/* missions: kept out of the way until the walk-through is over */}
-      <section aria-label="Missions" hidden={!!guide}>
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="r-display text-2xl">Pick a mission, or just play</h2>
-          <span className="flex items-center gap-4">
-            {!guided && <button disabled={busy} onClick={replayCoach} className="min-h-11 cursor-pointer text-sm underline">Show me how to play</button>}
-            <span className="inline-flex items-center gap-2 text-sm text-[var(--r-ink-3)]"><Trophy size={16} aria-hidden="true" />{badges.length} of {STORIES.length} complete</span>
-          </span>
+      {/* scenarios */}
+      <section ref={cases} aria-label="Scenarios" className="mt-12 scroll-mt-24">
+        <div className="flex items-baseline justify-between gap-4">
+          <h2 className="r-display text-2xl">Scenarios</h2>
+          <span className="text-sm text-[var(--r-ink-3)]">{badges.length} of {STORIES.length} finished</span>
         </div>
-        <div className="mt-3 grid grid-cols-2 gap-2 lg:grid-cols-4">
-          {STORIES.map((s, i) => {
-            const on = mission?.story.id === s.id;
-            const won = badges.includes(s.id);
-            return (
-              <button key={s.id} disabled={busy} aria-pressed={on} onClick={() => startMission(s)}
-                className={`cursor-pointer rounded-xl border-2 p-3 text-left transition-colors ${on ? "border-[var(--r-ink)] bg-white" : "border-[var(--r-line)] bg-white/70 hover:border-[var(--r-ink)]"}`}>
-                <span className="flex items-center justify-between">
-                  <span className="r-mono text-[var(--r-ink-3)]">Mission {i + 1}</span>
-                  {won && <span className="grid h-5 w-5 place-items-center rounded-full bg-[#1f6f4a] text-white"><Check size={13} aria-label="Complete" /></span>}
+        <ol className="mt-4 border-b border-[var(--r-line)]">
+          {STORIES.map((s, i) => (
+            <li key={s.id}>
+              <button disabled={busy} onClick={() => startMission(s)}
+                className="grid w-full cursor-pointer grid-cols-[2rem_1fr_auto] items-baseline gap-x-2 border-t border-[var(--r-line)] py-4 text-left transition-colors duration-200 hover:border-[var(--r-ink)] disabled:cursor-wait">
+                <span className="tabular-nums text-[var(--r-ink-3)]">{i + 1}</span>
+                <span>
+                  <span className="block font-medium">{s.title}</span>
+                  <span className="mt-1 block text-sm text-[var(--r-ink-3)]">{s.blurb}</span>
                 </span>
-                <span className="mt-1 block font-medium leading-snug">{s.title}</span>
+                <span className="text-sm underline underline-offset-4">{badges.includes(s.id) ? "Run again" : "Open"}</span>
               </button>
-            );
-          })}
-        </div>
-      </section>
-
-      {mission && (
-        <div className="sticky top-16 z-30 mt-3 rounded-2xl bg-[#151514] p-4 text-[#ecebe6] shadow-lg sm:p-5">
-          <div className="flex gap-1.5" role="img" aria-label={`${mission.done} of ${mission.story.steps.length} moves made`}>
-            {mission.story.steps.map((s, i) => <span key={i} className={`h-1.5 flex-1 rounded-full transition-colors ${i < mission.done ? "bg-[#6fd0a0]" : "bg-white/20"}`} />)}
-          </div>
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-4">
-            <div className="min-w-0 flex-1 basis-64">
-              {step ? (
-                <>
-                  <p className="text-sm text-[#b9b7b1]">{mission.done === 0 ? mission.story.setupText : `Move ${mission.done + 1} of ${mission.story.steps.length}`}</p>
-                  <p className="r-display mt-1 text-xl">{step.title}</p>
-                  <p className="mt-1 text-sm text-[#b9b7b1]">{step.text}</p>
-                </>
-              ) : (
-                <>
-                  <p className="r-display flex items-center gap-2 text-xl"><Trophy size={20} aria-hidden="true" />Mission complete</p>
-                  <p className="mt-1 text-sm text-[#d8d6d0]">{mission.story.lesson}</p>
-                </>
-              )}
-            </div>
-            {step ? (
-              <button disabled={busy} onClick={playStep} className={light}>{step.button}<ChevronRight size={18} aria-hidden="true" /></button>
-            ) : (
-              <button onClick={() => setMission(null)} className={light}>Keep playing</button>
-            )}
-          </div>
-        </div>
-      )}
-
-      {/* time */}
-      <div className={`mt-3 flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--r-line)] bg-white px-4 py-3 ${guide ? "hidden sm:flex" : "flex"}`}>
-        <div>
-          <p className="r-mono text-[var(--r-ink-3)]">Today</p>
-          <motion.p key={snap.day} initial={reduce ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="r-display text-xl">{dateOf(snap.day)}</motion.p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <button disabled={busy} className="r-btn r-btn-primary" onClick={() => pass(1, "The day ended")}><Moon size={16} aria-hidden="true" />End the day</button>
-          <button disabled={busy} className="r-btn r-btn-ghost" onClick={() => pass(7, "A week passed")}><FastForward size={16} aria-hidden="true" />Week</button>
-          <button disabled={busy} className="r-btn r-btn-ghost" onClick={() => pass(30, "A month passed")}><FastForward size={16} aria-hidden="true" />Month</button>
-          <button disabled={busy} className="inline-flex min-h-11 cursor-pointer items-center gap-2 px-3 text-sm text-[var(--r-ink-3)] hover:text-[var(--r-ink)]" onClick={fresh}><RotateCcw size={15} aria-hidden="true" />Start over</button>
-        </div>
-      </div>
-
-      {/* the table */}
-      <div ref={table} className={`relative mt-3 ${mission ? "scroll-mt-64" : guided ? "scroll-mt-80" : "scroll-mt-24"}`}>
-        <Board snap={snap} who={who} spotlight={guide?.by ?? step?.by ?? null} pick={pick} />
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-20">
-          {flights.map((f) => (
-            <motion.div key={f.id} className="absolute left-0 top-0" initial={{ x: f.from.x, y: f.from.y, opacity: 0, scale: 0.6 }}
-              animate={{ x: f.to.x, y: f.to.y, opacity: [0, 1, 1, 0], scale: 1 }} transition={{ duration: 1.3, ease: "easeInOut" }}
-              onAnimationComplete={() => setFlights((all) => all.filter((x) => x.id !== f.id))}>
-              <span className="flex w-max -translate-x-1/2 -translate-y-1/2 items-center gap-1.5 rounded-full border-2 border-[#7a4a00] bg-[#ffd36b] px-3 py-1 text-sm font-semibold text-[#2b1b00] shadow-lg">
-                <span className="grid h-5 w-5 place-items-center rounded-full bg-[#7a4a00] text-xs text-white">₦</span>{f.label}
-              </span>
-            </motion.div>
+            </li>
           ))}
-        </div>
-      </div>
-
-      {/* what just happened */}
-      <div aria-live="polite" className="mt-3">
-        {latest && (
-          <motion.div key={latest.id} initial={reduce ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
-            className={`rounded-2xl border px-4 py-3 ${latest.ok ? "border-[var(--r-line)] bg-white" : "border-red-300 bg-red-50 text-red-900"}`}>
-            <p className="font-medium">{latest.title}</p>
-            {latest.lines.map((l, i) => <p key={i} className="mt-1 text-sm">{l}</p>)}
-          </motion.div>
-        )}
-      </div>
-
-      <div ref={moves} className={`mt-3 ${mission ? "scroll-mt-72" : "scroll-mt-20"}`}>
-        <Dock key={`${who}-${coach}`} want={guide && guide.by === who ? guide.action : undefined} who={who} snap={snap} version={version} busy={busy} run={run} perform={perform} />
-      </div>
-
-      {feed.length > 1 && (
-        <details className="mt-4 rounded-2xl border border-[var(--r-line)] bg-white/70 px-4 py-3">
-          <summary className="cursor-pointer text-sm font-medium">Everything so far ({feed.length})</summary>
-          <ol className="mt-3 space-y-3 text-sm">
-            {feed.slice(1).map((f) => (
-              <li key={f.id} className="border-t border-[var(--r-line)] pt-2">
-                <p className={f.ok ? "font-medium" : "font-medium text-red-800"}>{f.title}</p>
-                {f.lines.map((l, i) => <p key={i} className="text-[var(--r-ink-3)]">{l}</p>)}
-              </li>
-            ))}
-          </ol>
-        </details>
-      )}
+        </ol>
+      </section>
     </div>
   );
 }
