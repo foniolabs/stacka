@@ -5,7 +5,7 @@ import { pageMeta } from "@/lib/research/seo";
 
 export const metadata = pageMeta({
   title: "Playground: what would happen to your money? | Stacka",
-  description: "Four short stories about your savings in a tokenized money market fund. Leave early, leave with everyone else, get cash tonight or see it frozen.",
+  description: "Four short stories about your savings in a tokenized money market fund. Guess what happens, then run the fund yourself for six weeks.",
   path: "/playground",
 });
 

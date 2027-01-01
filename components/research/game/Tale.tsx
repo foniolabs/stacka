@@ -2,11 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import { QUESTIONS, type QuestionId } from "@/lib/research/sandbox/questions";
+import { recordGuess } from "@/lib/research/progress";
 import type { Scene } from "@/lib/research/sandbox/tales";
 import MoneyPicture from "./MoneyPicture";
 
 /** One question, answered a screen at a time: one sentence, one picture, one thing to press. */
-export default function Tale({ id, home, open }: { id: QuestionId; home: () => void; open: (id: QuestionId) => void }) {
+export default function Tale({ id, home, open }: { id: QuestionId; home: () => void; open: (id: QuestionId | "run-the-fund") => void }) {
   const [scenes, setScenes] = useState<Scene[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [at, setAt] = useState(0);
@@ -66,6 +67,7 @@ export default function Tale({ id, home, open }: { id: QuestionId; home: () => v
                     <li key={q.id}><button onClick={() => open(q.id)} className="min-h-12 w-full cursor-pointer border-t border-[var(--r-line)] py-3 text-left text-lg hover:underline hover:underline-offset-4">{q.title}</button></li>
                   ))}
                 </ul>
+                <button onClick={() => open("run-the-fund")} className="r-btn r-btn-primary mt-6">Now run the fund yourself</button>
               </div>
             )}
 
@@ -75,7 +77,7 @@ export default function Tale({ id, home, open }: { id: QuestionId; home: () => v
                   <p className="text-sm text-[var(--r-ink-3)]">What is your guess?</p>
                   <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
                     {scene.guess.options.map((o, i) => (
-                      <button key={o} onClick={() => { setGuess(i); go(at + 1); }} className="r-btn r-btn-ghost justify-center">{o}</button>
+                      <button key={o} onClick={() => { setGuess(i); recordGuess(id, i === scene.guess!.right); go(at + 1); }} className="r-btn r-btn-ghost justify-center">{o}</button>
                     ))}
                   </div>
                   {at > 0 && <button onClick={() => go(at - 1)} className={`${quiet} mt-3`}>Back</button>}
