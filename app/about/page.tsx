@@ -1,12 +1,13 @@
 import Link from "next/link";
 import ResearchHeader from "@/components/research/ResearchHeader";
 import ResearchFooter from "@/components/research/ResearchFooter";
+import { pageMeta } from "@/lib/research/seo";
 
-export const metadata = {
-  title: "About | Stacka Research",
-  description:
-    "Stacka is an independent research and engineering project under Fonio Labs, studying tokenized assets and TradFi–DeFi convergence in emerging markets, starting with Nigeria.",
-};
+export const metadata = pageMeta({
+  title: "About Stacka: research on tokenized finance in Nigeria",
+  description: "Stacka is an independent research and engineering project under Fonio Labs, studying tokenized assets and TradFi–DeFi convergence in emerging markets, starting with Nigeria.",
+  path: "/about",
+});
 
 const PRINCIPLES = [
   { title: "Emerging markets first", body: "Most tokenization analysis is written for US and European markets. We ask what it means for Nigeria and comparable economies." },

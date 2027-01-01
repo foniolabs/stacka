@@ -4,12 +4,13 @@ import ResearchHeader from "@/components/research/ResearchHeader";
 import ResearchFooter from "@/components/research/ResearchFooter";
 import RulesTracker from "@/components/research/RulesTracker";
 import { AS_OF_LABEL, RULES, UNRESOLVED } from "@/lib/research/nigeriaRules";
+import { pageMeta } from "@/lib/research/seo";
 
-export const metadata = {
-  title: "Nigeria rules tracker | Stacka",
-  description:
-    "A dated, sourced record of CBN and SEC Nigeria rules on tokenized securities, funds and stablecoins, with status and verification shown for every entry.",
-};
+export const metadata = pageMeta({
+  title: "Nigeria tokenization rules tracker: CBN and SEC | Stacka",
+  description: "A dated, sourced record of CBN and SEC Nigeria rules on tokenized securities, funds and stablecoins, with status and verification shown for every entry.",
+  path: "/tracker",
+});
 
 const count = (s: string) => RULES.filter((r) => r.status === s).length;
 

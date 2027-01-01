@@ -3,6 +3,13 @@ import { ArrowLeft } from "lucide-react";
 import Button from "@/components/ui/Button";
 import ResearchHeader from "@/components/research/ResearchHeader";
 import ResearchFooter from "@/components/research/ResearchFooter";
+import { pageMeta } from "@/lib/research/seo";
+
+export const metadata = pageMeta({
+  title: "Privacy policy | Stacka",
+  description: "How Stacka handles personal information on this website.",
+  path: "/privacy",
+});
 
 export default function PrivacyPage() {
   return (

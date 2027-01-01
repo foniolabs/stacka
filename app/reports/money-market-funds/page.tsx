@@ -5,11 +5,13 @@ import NavChart from "@/components/research/NavChart";
 import { SellPanel } from "@/components/research/Panels";
 import { MMF } from "@/lib/research/mmf";
 import { PAPER_URL, SEC_NAV_URL } from "@/lib/research/reports";
+import { pageMeta } from "@/lib/research/seo";
 
-export const metadata = {
+export const metadata = pageMeta({
   title: "Nigerian money market funds: findings so far | Stacka",
   description: "What SEC Nigeria data, fund documents and our model show about turning money market fund units into tokens.",
-};
+  path: "/reports/money-market-funds",
+});
 
 const FINDINGS: { title: string; body: string; source: string; post?: string }[] = [
   {

@@ -3,6 +3,13 @@ import { ArrowLeft } from "lucide-react";
 import Button from "@/components/ui/Button";
 import ResearchHeader from "@/components/research/ResearchHeader";
 import ResearchFooter from "@/components/research/ResearchFooter";
+import { pageMeta } from "@/lib/research/seo";
+
+export const metadata = pageMeta({
+  title: "Terms of use | Stacka",
+  description: "The terms for using the Stacka website.",
+  path: "/terms",
+});
 
 export default function TermsPage() {
   return (

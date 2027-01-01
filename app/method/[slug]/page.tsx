@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import TopicPage from "@/components/research/TopicPage";
 import { topicsIn } from "@/lib/research/topics";
+import { pageMeta } from "@/lib/research/seo";
 
 export const dynamicParams = false;
 
@@ -11,7 +12,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const t = topicsIn("method").find((x) => x.slug === slug);
-  return t ? { title: `${t.label} | Stacka Research`, description: t.intro } : {};
+  return t ? pageMeta({ title: `${t.label} | Stacka Research`, description: t.intro, path: `/method/${t.slug}` }) : {};
 }
 
 export default async function Page({ params }: { params: Promise<{ slug: string }> }) {

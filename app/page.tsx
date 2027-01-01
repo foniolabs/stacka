@@ -6,6 +6,8 @@ import Newsletter from "@/components/research/Newsletter";
 import Reports from "@/components/research/Reports";
 import Returns from "@/components/research/Returns";
 import { AssetChains, RolesPanel, RulesPanel, SellPanel } from "@/components/research/Panels";
+import JsonLd from "@/components/research/JsonLd";
+import { ORG, pageMeta, SITE } from "@/lib/research/seo";
 
 const AUDIENCES = [
   {
@@ -75,9 +77,16 @@ function Trio({ items }: { items: { title: string; body: string; href: string }[
   );
 }
 
+export const metadata = pageMeta({
+  title: "Stacka | Research on tokenized finance in Nigeria",
+  description: "Independent research on what happens when Nigerian money market funds, ETFs and shares become tokens. Findings, data and a playground anyone can try.",
+  path: "/",
+});
+
 export default function Home() {
   return (
     <div className="research min-h-screen">
+      <JsonLd data={{ "@graph": [ORG, { "@type": "WebSite", name: "Stacka", url: SITE, publisher: { "@id": ORG["@id"] } }] }} />
       <ResearchHeader />
 
       <main>

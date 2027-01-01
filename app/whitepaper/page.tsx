@@ -28,6 +28,7 @@ export default function WhitepaperPage() {
 
         <article className="prose max-w-none pt-10 prose-headings:font-medium prose-a:text-[#111] prose-table:text-sm min-w-0 [&_table]:block [&_table]:max-w-full [&_table]:overflow-x-auto [&_pre]:overflow-x-auto [&_code]:break-words [&_p]:break-words [&_li]:break-words">
           <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeRaw]} components={{
+            h1: ({ children }) => <h2>{children}</h2>,
             h2: ({ children }) => {
               const number = /^(\d+)\. /.exec(String(children))?.[1];
               return <h2 id={number && SECTIONS[Number(number) - 1]} className="scroll-mt-20">{children}</h2>;

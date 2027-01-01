@@ -2,12 +2,13 @@ import Link from "next/link";
 import ResearchHeader from "@/components/research/ResearchHeader";
 import ResearchFooter from "@/components/research/ResearchFooter";
 import PlaygroundTabs from "@/components/research/PlaygroundTabs";
+import { pageMeta } from "@/lib/research/seo";
 
-export const metadata = {
-  title: "Playground | Stacka Research",
-  description:
-    "Try every rule of a tokenized money market fund on a public test network with pretend money: the exit penalty, the pause, the shared market-maker cash and the redemption queue.",
-};
+export const metadata = pageMeta({
+  title: "Playground: try a tokenized money market fund | Stacka",
+  description: "Try a tokenized money market fund with pretend money. Save, withdraw, sell to a market maker and see what happens when everyone leaves at once.",
+  path: "/playground",
+});
 
 export default function PlaygroundPage() {
   return (

@@ -4,7 +4,7 @@ import WeekBars from "@/components/research/WeekBars";
 import { SEC_NAV_URL } from "@/lib/research/reports";
 
 /** Blog posts, newest first. Add one object per post; the index and the page are built from it. */
-export type Post = { slug: string; title: string; date: string; summary: string; image: string; body: ReactNode };
+export type Post = { slug: string; title: string; date: string; summary: string; image: string; body: ReactNode; /** Shown on a local dev server only. Remove to publish, and set the date to that day. */ draft?: boolean };
 
 /** Units in the fund with the largest weekly fall, 25 September 2026 = 100. From the H2 test on SEC weekly files. */
 const WORST_FUND = [
@@ -18,7 +18,7 @@ const WORST_FUND = [
   { week: "13 Nov", value: 107 },
 ];
 
-export const POSTS: Post[] = [
+const ALL: Post[] = [
   {
     slug: "did-a-nigerian-fund-see-a-run-in-2026",
     title: "Did any Nigerian money market fund see a run in 2026?",
@@ -65,8 +65,11 @@ export const POSTS: Post[] = [
   },
 ];
 
+export const POSTS = ALL.filter((p) => !p.draft || process.env.NODE_ENV === "development");
+
 /** Questions for the coming posts. No dates here, so the site never promises one. */
 export const COMING_UP = [
+  ...ALL.filter((p) => !POSTS.includes(p)).map((p) => p.title),
   "Can a market maker stop a queue for cash?",
   "If you leave a day before everyone else, do you get a better deal?",
   "Would a token make a fund cheaper or easier to join?",

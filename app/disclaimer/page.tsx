@@ -1,10 +1,12 @@
 import ResearchHeader from "@/components/research/ResearchHeader";
 import ResearchFooter from "@/components/research/ResearchFooter";
+import { pageMeta } from "@/lib/research/seo";
 
-export const metadata = {
+export const metadata = pageMeta({
   title: "Disclaimer | Stacka",
   description: "Stacka publishes research, models and tools for information only. This is not investment, legal or tax advice.",
-};
+  path: "/disclaimer",
+});
 
 const SECTIONS = [
   {
