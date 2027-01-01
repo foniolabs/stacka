@@ -7,7 +7,7 @@ import type { Scene } from "@/lib/research/sandbox/tales";
 import MoneyPicture from "./MoneyPicture";
 
 /** One question, answered a screen at a time: one sentence, one picture, one thing to press. */
-export default function Tale({ id, home, open }: { id: QuestionId; home: () => void; open: (id: QuestionId | "run-the-fund") => void }) {
+export default function Tale({ id, home, open }: { id: QuestionId; home: () => void; open: (id: QuestionId | "save-together") => void }) {
   const [scenes, setScenes] = useState<Scene[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [at, setAt] = useState(0);
@@ -67,7 +67,7 @@ export default function Tale({ id, home, open }: { id: QuestionId; home: () => v
                     <li key={q.id}><button onClick={() => open(q.id)} className="min-h-12 w-full cursor-pointer border-t border-[var(--r-line)] py-3 text-left text-lg hover:underline hover:underline-offset-4">{q.title}</button></li>
                   ))}
                 </ul>
-                <button onClick={() => open("run-the-fund")} className="r-btn r-btn-primary mt-6">Now run the fund yourself</button>
+                <button onClick={() => open("save-together")} className="r-btn r-btn-primary mt-6">Now try it with a savings group</button>
               </div>
             )}
 
