@@ -6,6 +6,7 @@ import { useState } from "react";
 
 const NAV = [
   { href: "/#agenda", label: "Research" },
+  { href: "/blog", label: "Blog" },
   { href: "/tracker", label: "Rules tracker" },
   { href: "/#nigeria", label: "Nigeria" },
   { href: "/playground", label: "Playground" },

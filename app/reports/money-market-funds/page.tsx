@@ -11,7 +11,7 @@ export const metadata = {
   description: "What SEC Nigeria data, fund documents and our model show about turning money market fund units into tokens.",
 };
 
-const FINDINGS: { title: string; body: string; source: string }[] = [
+const FINDINGS: { title: string; body: string; source: string; post?: string }[] = [
   {
     title: "Most of the money is in a few funds",
     body: `On 13 November 2026 there were ${MMF.funds} funds. The largest held ${MMF.largestSharePct}% of the money and the top three held ${MMF.topThreeSharePct}%. A problem at one of them would matter far more than a problem at the other ${MMF.funds - 3}.`,
@@ -36,6 +36,7 @@ const FINDINGS: { title: string; body: string; source: string }[] = [
     title: `The worst week for a large fund was a ${MMF.worstBigFallPct}% fall`,
     body: `We looked at every week of 2026 for the ${MMF.bigFunds} funds that held ₦10bn or more. In ${MMF.bigFalls} of ${MMF.bigFundWeeks.toLocaleString("en-GB")} cases a fund lost over 10% of its units in a week. Most of those funds had grown quickly just before, so this may be large investors passing through. The data cannot show whether any of it was a run.`,
     source: "Our calculation from SEC Nigeria weekly files, 2 January to 13 November 2026",
+    post: "/blog/did-a-nigerian-fund-see-a-run-in-2026",
   },
 ];
 
@@ -73,6 +74,7 @@ export default function MoneyMarketFundsReport() {
                   <div>
                     <p className="leading-relaxed text-[var(--r-ink-2)]">{f.body}</p>
                     <p className="mt-3 text-sm text-[var(--r-ink-3)]">Source: {f.source}.</p>
+                    {f.post && <Link href={f.post} className="r-link mt-3 inline-block">Read how we tested this</Link>}
                   </div>
                 </article>
               ))}

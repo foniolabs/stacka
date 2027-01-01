@@ -2,12 +2,10 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import ResearchHeader from "@/components/research/ResearchHeader";
 import ResearchFooter from "@/components/research/ResearchFooter";
-import NavChart from "@/components/research/NavChart";
 import Newsletter from "@/components/research/Newsletter";
 import Reports from "@/components/research/Reports";
+import Returns from "@/components/research/Returns";
 import { AssetChains, RolesPanel, RulesPanel, SellPanel } from "@/components/research/Panels";
-import { MMF } from "@/lib/research/mmf";
-import { SEC_NAV_URL } from "@/lib/research/reports";
 
 const AUDIENCES = [
   {
@@ -83,11 +81,11 @@ export default function Home() {
       <ResearchHeader />
 
       <main>
-        {/* Hero: what we do, beside the market we study */}
+        {/* Hero: what we do, beside what each investment made last year */}
         <section>
-          <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 py-14 sm:px-6 md:py-20 lg:grid-cols-[1.05fr_1fr] lg:gap-16 lg:px-8">
+          <div className="mx-auto grid max-w-6xl gap-12 px-4 py-14 sm:px-6 md:py-20 lg:grid-cols-[1.05fr_1fr] lg:gap-16 lg:px-8">
             <div>
-              <h1 className="r-display r-reveal text-5xl sm:text-6xl">Open research and engineering for tokenized finance</h1>
+              <h1 className="r-display r-reveal text-5xl sm:text-6xl lg:-mt-2">Open research and engineering for tokenized finance</h1>
               <p className="r-reveal mt-7 max-w-md text-lg leading-relaxed text-[var(--r-ink-2)]" style={{ animationDelay: ".08s" }}>
                 We study what happens when funds and shares become tokens, starting with Nigerian money market funds.
               </p>
@@ -96,11 +94,8 @@ export default function Home() {
                 <Link href="/playground" className="r-btn r-btn-ghost">Try the playground</Link>
               </div>
             </div>
-            <div className="r-reveal" style={{ animationDelay: ".16s" }}>
-              <NavChart />
-              <p className="mt-5 border-t border-[var(--r-line)] pt-4 text-[0.9375rem] leading-relaxed text-[var(--r-ink-3)]">
-                {MMF.funds} funds and {MMF.holders.toLocaleString("en-GB")} unitholders on 13 November 2026. Source: <a className="r-link" href={SEC_NAV_URL} target="_blank" rel="noopener noreferrer">SEC Nigeria</a>.
-              </p>
+            <div className="r-reveal min-w-0" style={{ animationDelay: ".16s" }}>
+              <Returns />
             </div>
           </div>
         </section>
