@@ -21,12 +21,7 @@ export default function PlaygroundPage() {
             <p className="mt-4 max-w-2xl text-lg leading-relaxed text-[var(--r-ink-2)]">
               Move pretend money, turn the keys, end the day and watch the safeguards work. No wallet and no sign-up.
             </p>
-            <ul aria-label="What can be tried" className="mt-6 flex flex-wrap gap-2 text-sm">
-              <li className="rounded-full bg-[var(--r-ink)] px-4 py-2 text-[var(--r-canvas)]">Money market fund: play now</li>
-              {["Commercial paper", "Government bonds", "Corporate bonds"].map((x) => (
-                <li key={x} className="rounded-full border border-dashed border-[var(--r-ink-3)] px-4 py-2 text-[var(--r-ink-3)]">{x}: coming next</li>
-              ))}
-            </ul>
+            <p className="mt-4 text-[var(--r-ink-3)]">Commercial paper and bonds will come after the money market fund.</p>
             <p className="mt-5 max-w-3xl text-sm text-[var(--r-ink-3)]">
               Not a product and not an offer. The code is unaudited research, and real operation would need SEC authorisation and a licensed fund manager. Here you play every role; a real fund keeps them separate.{" "}
               <Link className="underline" href="/method/open-models-and-code">Source and tests</Link>.

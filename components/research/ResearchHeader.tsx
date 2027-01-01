@@ -5,11 +5,9 @@ import { ArrowRight, Menu, X } from "lucide-react";
 import { useState } from "react";
 
 const NAV = [
-  { href: "/#regulators", label: "Regulators" },
-  { href: "/#banks", label: "Banks & fintechs" },
-  { href: "/#investors", label: "Investors" },
-  { href: "/#coverage", label: "Research" },
-  { href: "/#engineering", label: "Engineering" },
+  { href: "/#agenda", label: "Research" },
+  { href: "/tracker", label: "Rules tracker" },
+  { href: "/#nigeria", label: "Nigeria" },
   { href: "/playground", label: "Playground" },
   { href: "/about", label: "About" },
 ];

@@ -2,7 +2,7 @@ import Link from "next/link";
 
 const COLS: { head: string; links: { label: string; href: string }[] }[] = [
   { head: "Audiences", links: [{ label: "Regulators", href: "/#regulators" }, { label: "Banks & fintechs", href: "/#banks" }, { label: "Investors", href: "/#investors" }] },
-  { head: "Research", links: [{ label: "Coverage", href: "/#coverage" }, { label: "Engineering", href: "/#engineering" }, { label: "Rules tracker", href: "/tracker" }, { label: "Nigeria", href: "/#nigeria" }, { label: "Agenda", href: "/#agenda" }, { label: "Method", href: "/#method" }] },
+  { head: "Research", links: [{ label: "Money market funds", href: "/reports/money-market-funds" }, { label: "Coverage", href: "/#coverage" }, { label: "Playground", href: "/playground" }, { label: "Rules tracker", href: "/tracker" }, { label: "Nigeria", href: "/#nigeria" }, { label: "Agenda", href: "/#agenda" }, { label: "Method", href: "/#method" }] },
   { head: "Company", links: [{ label: "About", href: "/about" }, { label: "Get research", href: "/waitlist" }, { label: "Archive: product whitepaper", href: "/whitepaper" }] },
   { head: "Legal", links: [{ label: "Disclaimer", href: "/disclaimer" }, { label: "Privacy", href: "/privacy" }, { label: "Terms", href: "/terms" }] },
 ];

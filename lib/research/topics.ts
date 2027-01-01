@@ -100,7 +100,7 @@ export const TOPICS: Topic[] = [
     ],
     notYetKnown: [
       "Which banks would act as on-ramp, custodian or settlement partner for a tokenized fund. We have not spoken to any, and we do not assume any will.",
-      "The fees and settlement times banks would charge for these routes. This is the subject of planned Report 04.",
+      "The fees and settlement times banks would charge for these routes. This is the subject of a planned report.",
       "Whether the custodian and registrar of a given fund would agree to link a token to the register.",
     ],
     sources: [
@@ -142,7 +142,7 @@ export const TOPICS: Topic[] = [
     ],
     notYetKnown: [
       "Which Nigerian crypto firms will apply for which licence. We name no firm until we have a source.",
-      "How these firms handle dollar stablecoins today, and how the rules change it. This is part of planned Report 04.",
+      "How these firms handle dollar stablecoins today, and how the rules change it. This is part of a planned report.",
       "Whether any of them would distribute a tokenized fund, and under whose licence.",
     ],
     sources: [

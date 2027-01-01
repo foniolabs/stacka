@@ -7,6 +7,9 @@ import ResearchHeader from "@/components/research/ResearchHeader";
 import ResearchFooter from "@/components/research/ResearchFooter";
 import { whitepaperContent } from "@/lib/whitepaper";
 
+// Targets of the table of contents, in the order the sections are numbered.
+const SECTIONS = ["the-problem", "the-solution", "how-it-works", "technology", "market", "business", "roadmap", "team", "risks", "conclusion"];
+
 export default function WhitepaperPage() {
   return (
     <div className="research min-h-screen">
@@ -24,7 +27,12 @@ export default function WhitepaperPage() {
         </div>
 
         <article className="prose max-w-none pt-10 prose-headings:font-medium prose-a:text-[#111] prose-table:text-sm min-w-0 [&_table]:block [&_table]:max-w-full [&_table]:overflow-x-auto [&_pre]:overflow-x-auto [&_code]:break-words [&_p]:break-words [&_li]:break-words">
-          <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeRaw]}>
+          <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeRaw]} components={{
+            h2: ({ children }) => {
+              const number = /^(\d+)\. /.exec(String(children))?.[1];
+              return <h2 id={number && SECTIONS[Number(number) - 1]} className="scroll-mt-20">{children}</h2>;
+            },
+          }}>
             {whitepaperContent}
           </ReactMarkdown>
           <hr />

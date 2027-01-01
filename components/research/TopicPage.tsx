@@ -6,7 +6,7 @@ import { Topic, topicHref, topicsIn } from "@/lib/research/topics";
 
 export default function TopicPage({ topic }: { topic: Topic }) {
   const siblings = topicsIn(topic.group).filter((t) => t.slug !== topic.slug);
-  const back = topic.group === "nigeria" ? { label: "Starting in Nigeria", href: "/#nigeria" } : { label: "Open by default", href: "/#method" };
+  const back = topic.group === "nigeria" ? { label: "Starting in Nigeria", href: "/#nigeria" } : { label: "How we work", href: "/#method" };
   return (
     <div className="research min-h-screen">
       <ResearchHeader />
